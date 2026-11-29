@@ -3,8 +3,9 @@
 class Views::Checks::Edit < Views::Base
   TARGET_HINTS = {
     value: "Notice flags this check when the count goes over this number.",
-    delta: "The target drops by this much each day until it reaches the " \
-           "goal target. Use 0 to keep it fixed.",
+    delta: "The target drops by this much each interval until it reaches " \
+           "the goal target. Use 0 to keep it fixed.",
+    delta_interval_days: "How many days to wait between each drop.",
     goal_value: "The target won't drop below this.",
   }.freeze
   def initialize(check:)
@@ -48,6 +49,7 @@ class Views::Checks::Edit < Views::Base
   def target_fields(form)
     target_field(form, :value, "Target")
     target_field(form, :delta, "Delta")
+    target_field(form, :delta_interval_days, "Delta interval (days)")
     target_field(form, :goal_value, "Goal target")
   end
 

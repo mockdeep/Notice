@@ -13,7 +13,7 @@ class Target::Refresh
     end
 
     target.update!(
-      next_refresh_at: Time.zone.tomorrow,
+      next_refresh_at: Time.zone.today + target.delta_interval_days,
       value: next_target_value,
     )
   end

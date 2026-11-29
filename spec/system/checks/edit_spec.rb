@@ -74,4 +74,14 @@ RSpec.describe "checks/edit", :js do
 
     expect_check_to_activate(check) { travel(1.day) }
   end
+
+  it "allows setting how often a moving target drops" do
+    check = create(:check, value: 5)
+    sign_in(default_user)
+
+    Test::Check.next_values << 5 << 5
+    update_check(check, Target: 5, Delta: 1, "Delta interval (days)": 2)
+
+    expect_check_to_activate(check) { travel(2.days) }
+  end
 end

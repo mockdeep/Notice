@@ -24,6 +24,14 @@ RSpec.describe Target::Refresh do
       .to change_record(target, :next_refresh_at).to(Time.zone.tomorrow)
   end
 
+  it "sets next_refresh_at based on delta_interval_days" do
+    target = create(:target, delta_interval_days: 3)
+    travel(3.days)
+
+    expect { described_class.call(target) }
+      .to change_record(target, :next_refresh_at).to(3.days.from_now.to_date)
+  end
+
   it "subtracts the delta from the value" do
     target = create(:target, :refreshable, value: 50, delta: 6)
 

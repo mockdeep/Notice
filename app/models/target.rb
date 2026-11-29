@@ -2,6 +2,7 @@
 
 class Target < ApplicationRecord
   attribute :delta, :integer, default: 0
+  attribute :delta_interval_days, :integer, default: 1
   attribute :goal_value, :integer, default: 0
   attribute :next_refresh_at, :datetime, default: -> { Time.zone.tomorrow }
   attribute :value, :integer, default: 0
@@ -18,10 +19,20 @@ class Target < ApplicationRecord
             :goal_value,
             :next_refresh_at,
             presence: true
+  validates :delta_interval_days,
+            numericality: { only_integer: true, greater_than: 0 }
+
+  before_save :reschedule_refresh, if: :delta_interval_days_changed?
 
   scope :unreached_goal, -> { where("goal_value != value") }
 
   def goal_reached?
     value == goal_value
+  end
+
+  private
+
+  def reschedule_refresh
+    self.next_refresh_at = Time.zone.today + delta_interval_days
   end
 end
