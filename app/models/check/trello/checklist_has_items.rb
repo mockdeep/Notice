@@ -5,9 +5,15 @@ class Check::Trello::ChecklistHasItems < Check
 
   store_accessor :data, :card_id, :checklist_id
   validates :card_id, :checklist_id, presence: true
-  delegate :url, :checklists, to: :card
+  delegate :checklists, to: :card
 
   STEPS = ["board_id", "list_id", "card_id", "checklist_id", "name"].freeze
+
+  # Built from the id so showing the link never calls Trello, and a
+  # deleted card can't break the checks page.
+  def url
+    "https://trello.com/c/#{card_id}"
+  end
 
   def default_name
     checklist && "#{card.name}: #{checklist.name}"

@@ -49,6 +49,12 @@ RSpec.describe Check::Trello::ChecklistHasItems do
     it "returns the card's url" do
       expect(build_check.url).to eq("https://trello.com/c/card1")
     end
+
+    it "does not call Trello" do
+      check = build_check(card_id: "nope")
+
+      expect(check.url).to eq("https://trello.com/c/nope")
+    end
   end
 
   describe "#cards_with_checklists" do
