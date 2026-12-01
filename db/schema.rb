@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -63,6 +63,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
     t.jsonb "data", default: {}, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "needs_reconnect", default: false, null: false
     t.index ["type"], name: "index_integrations_on_type"
     t.index ["user_id", "type"], name: "index_integrations_on_user_id_and_type", unique: true
     t.index ["user_id"], name: "index_integrations_on_user_id"

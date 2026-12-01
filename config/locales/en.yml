@@ -43,6 +43,10 @@ en:
     create:
       success: "Count updated"
       error: "Unable to update count"
+  components:
+    reconnect_banner:
+      message: "Notice lost access to %{service}, so those checks can't refresh."
+      link: "Reconnect"
   checks:
     refresh:
       not_found: "Couldn't find this in %{service}. It may have been deleted."
@@ -64,6 +68,9 @@ en:
     destroy:
       success: "Group deleted"
       last_group: "You need at least one group, so this one can't be deleted"
+  trello_integrations:
+    create:
+      reconnected: "Trello reconnected. Your checks will refresh shortly."
   sessions:
     create:
       error: "Invalid email or password"

@@ -131,6 +131,13 @@ RSpec.describe Trello::Client do
       expect(result.checklists.map(&:name)).to eq(["Todo"])
     end
 
+    it "raises Trello::UnauthorizedError when access is denied" do
+      stub_request(:get, card_url(id: "c1")).to_return(status: 401)
+
+      expect { client.fetch_card(id: "c1") }
+        .to raise_error(Trello::UnauthorizedError)
+    end
+
     it "raises Trello::NotFoundError when the card is not found" do
       stub_request(:get, card_url(id: "c1")).to_return(status: 404)
 

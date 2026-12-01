@@ -55,6 +55,36 @@ RSpec.describe Check::Refresh do
     expect { described_class.call(check) }.to raise_error(Trello::ApiError)
   end
 
+  it "skips checks whose connection needs a reconnect" do
+    check = create(:check, value: 4)
+    check.integration.update!(needs_reconnect: true)
+    Test::Check.next_values << 9
+
+    described_class.call(check)
+
+    expect(check.reload.last_value).to eq(4)
+  end
+
+  it "marks the connection for reconnect when its login is rejected" do
+    check = create(:check)
+    check.integration.token_valid = false
+    Test::Check.next_values << Trello::UnauthorizedError.new
+
+    described_class.call(check)
+
+    expect(check.integration.reload.needs_reconnect).to be(true)
+  end
+
+  it "saves a not found error when the login works but access is denied" do
+    check = create(:check)
+    check.integration.token_valid = true
+    Test::Check.next_values << Trello::UnauthorizedError.new
+
+    described_class.call(check)
+
+    expect(check.reload.refresh_error).to start_with("Couldn't find this")
+  end
+
   it "does not try to create a count for manual checks" do
     check = create(:manual_check)
 

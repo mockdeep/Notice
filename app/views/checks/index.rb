@@ -6,6 +6,7 @@ class Views::Checks::Index < Views::Base
     @attention_checks = by_priority(active_checks)
     @unreached_goal_targets = unreached_goal_targets
     @show_groups = checks.map(&:group_id).uniq.many?
+    @disconnected = checks.map(&:integration).uniq.select(&:needs_reconnect?)
   end
 
   def view_template
@@ -17,6 +18,7 @@ class Views::Checks::Index < Views::Base
       end
     end
 
+    @disconnected.each { ReconnectBanner(integration: it) }
     attention_section
     on_target_section if @on_target_checks.any?
   end

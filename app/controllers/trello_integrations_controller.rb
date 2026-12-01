@@ -3,7 +3,7 @@
 class TrelloIntegrationsController < ApplicationController
   def new
     integration = current_user.integrations.trello.first
-    if integration
+    if integration && !integration.needs_reconnect?
       redirect_to(trello_integration_check_types_path(integration))
     else
       url = trello_authorize_url
@@ -17,15 +17,29 @@ class TrelloIntegrationsController < ApplicationController
       return render(Views::TrelloIntegrations::Create.new)
     end
 
-    integration = Integration::Trello.create!(integration_params)
-
-    redirect_to(trello_integration_check_types_path(integration))
+    integration = Integration::Trello.find_or_initialize_by(user: current_user)
+    if integration.needs_reconnect?
+      reconnect(integration)
+    else
+      integration.update!(member_token: token)
+      redirect_to(trello_integration_check_types_path(integration))
+    end
   end
 
   private
 
-  def integration_params
-    { user: current_user, member_token: params.fetch(:token) }
+  def token
+    params.fetch(:token)
+  end
+
+  def reconnect(integration)
+    integration.update!(member_token: token, needs_reconnect: false)
+    integration.checks.each do |check|
+      CallableJob.perform_later("Check::Refresh", check)
+    end
+
+    flash[:success] = t(".reconnected")
+    redirect_to(checks_path)
   end
 
   def trello_authorize_url
