@@ -96,6 +96,12 @@ en:
         list_cards:
           name: "Cards in a list"
           about: "Count the cards in a list."
+        checklist_items:
+          name: "Items in a checklist"
+          about: "Count the unchecked items in one checklist on a card."
+    trello_checks:
+      new:
+        no_cards_with_checklists: "No cards in this list have a checklist."
     github_checks:
       new:
         repo_title: "Pick a repository"

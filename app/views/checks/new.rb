@@ -5,7 +5,7 @@ class Views::Checks::New < Views::Base
     {
       name: "Trello",
       icon: ["fab", "trello"],
-      about: "Count the cards in a list.",
+      about: "Count cards in a list or checklist items.",
       path: :new_trello_integration_path,
     },
     {

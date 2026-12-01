@@ -76,4 +76,38 @@ RSpec.describe "Trello integration", :js do
 
     expect(page).to have_check("Inbox cards")
   end
+
+  it "allows a user to track a Trello checklist" do
+    sign_in(default_user)
+    start_new_check
+
+    authenticate_with_trello
+    create_checklist_check(card: "Test Card 1", checklist: "Todo", name: "Todo")
+
+    expect(page).to have_check("Todo")
+  end
+
+  def create_checklist_check(card:, checklist:, name:)
+    choose_check_type("Items in a checklist")
+    select_board("Dev Board")
+    select_list("Inbox")
+    select_card(card)
+    select_checklist(checklist)
+    expect(page).to have_field("Name", with: "#{card}: #{checklist}")
+    input_name(name)
+  end
+
+  def select_card(card)
+    expect(page).to have_text("Pick a card")
+
+    select(card, from: "Card")
+    click_on("Next")
+  end
+
+  def select_checklist(checklist)
+    expect(page).to have_text("Pick a checklist")
+
+    select(checklist, from: "Checklist")
+    click_on("Next")
+  end
 end

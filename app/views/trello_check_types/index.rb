@@ -1,7 +1,10 @@
 # frozen_string_literal: true
 
 class Views::TrelloCheckTypes::Index < Views::Base
-  CHECK_TYPES = [{ key: :list_cards, icon: ["fas", "table-columns"] }].freeze
+  CHECK_TYPES = [
+    { key: :list_cards, icon: ["fas", "table-columns"] },
+    { key: :checklist_items, icon: ["fas", "list-check"] },
+  ].freeze
 
   def initialize(integration:)
     super()
@@ -19,7 +22,7 @@ class Views::TrelloCheckTypes::Index < Views::Base
   private
 
   def check_type_option(key:, icon:)
-    path = new_trello_integration_check_path(@integration)
+    path = new_trello_integration_check_path(@integration, check_type: key)
 
     link_to(path, class: "source-option") do
       span(class: "source-option-icon") { Icon(*icon, aria: { hidden: true }) }

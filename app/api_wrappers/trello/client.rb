@@ -41,12 +41,14 @@ class Trello::Client
     cards.map { |card| build_card(card) }
   end
 
+  def fetch_card(id:)
+    url = trello_api_url("cards/#{id}", checklists: "all")
+    build_card(request_json(:get, url))
+  end
+
   def update_checklist_item(card_id:, item_id:, state:)
-    request_json(
-      :put,
-      checklist_item_url(card_id:, item_id:),
-      params: { key: developer_public_key, token: member_token, state: },
-    )
+    url = checklist_item_url(card_id:, item_id:)
+    request_json(:put, url, params: { **auth_params, state: })
   end
 
   def fetch_boards

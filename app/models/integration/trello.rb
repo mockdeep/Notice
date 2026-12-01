@@ -22,6 +22,10 @@ class Integration::Trello < Integration
     client.fetch_cards(list_id:)
   end
 
+  def fetch_card(id:)
+    client.fetch_card(id:)
+  end
+
   def update_checklist_item(card_id:, item_id:, state:)
     client.update_checklist_item(card_id:, item_id:, state:)
   end
