@@ -33,12 +33,18 @@ RSpec.describe "Trello integration", :js do
   end
 
   def create_trello_check(board:, list:, name:)
+    choose_check_type("Cards in a list")
     select_board(board)
     select_list(list)
     expect(page).to have_field("Name", with: list)
     input_name(name)
 
     expect(page).to have_heading("Your checks")
+  end
+
+  def choose_check_type(type)
+    expect(page).to have_text("New Trello check")
+    click_on(type)
   end
 
   def select_board(board)
