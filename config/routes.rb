@@ -20,6 +20,7 @@ Rails.application.routes.draw do
   end
 
   resources :trello_integrations, only: [:new] do
+    resources :check_types, only: [:index], controller: "trello_check_types"
     resources :checks, only: [:new, :create], controller: "trello_checks"
   end
 

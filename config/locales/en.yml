@@ -89,6 +89,13 @@ en:
         repo_issues:
           name: "Open issues in a repo"
           about: "Count open issues in a public repository."
+    trello_check_types:
+      index:
+        title: "New Trello check"
+        subtitle: "What should Notice count?"
+        list_cards:
+          name: "Cards in a list"
+          about: "Count the cards in a list."
     github_checks:
       new:
         repo_title: "Pick a repository"

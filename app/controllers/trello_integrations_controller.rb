@@ -4,7 +4,7 @@ class TrelloIntegrationsController < ApplicationController
   def new
     integration = current_user.integrations.trello.first
     if integration
-      redirect_to(new_trello_integration_check_path(integration))
+      redirect_to(trello_integration_check_types_path(integration))
     else
       url = trello_authorize_url
       render(Views::TrelloIntegrations::New.new(authorize_url: url))
@@ -19,7 +19,7 @@ class TrelloIntegrationsController < ApplicationController
 
     integration = Integration::Trello.create!(integration_params)
 
-    redirect_to(new_trello_integration_check_path(integration))
+    redirect_to(trello_integration_check_types_path(integration))
   end
 
   private
