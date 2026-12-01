@@ -25,13 +25,13 @@ RSpec.describe Check::Trello::ChecklistHasItems do
     it "raises when the checklist is not on the card" do
       check = build_check(checklist_id: "nope")
 
-      expect { check.next_count }.to raise_error(Trello::ApiError)
+      expect { check.next_count }.to raise_error(Trello::NotFoundError)
     end
 
     it "raises when the card is not found" do
       check = build_check(card_id: "nope")
 
-      expect { check.next_count }.to raise_error(Trello::ApiError)
+      expect { check.next_count }.to raise_error(Trello::NotFoundError)
     end
   end
 

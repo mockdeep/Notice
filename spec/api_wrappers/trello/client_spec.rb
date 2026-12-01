@@ -131,10 +131,11 @@ RSpec.describe Trello::Client do
       expect(result.checklists.map(&:name)).to eq(["Todo"])
     end
 
-    it "raises Trello::ApiError when the card is not found" do
+    it "raises Trello::NotFoundError when the card is not found" do
       stub_request(:get, card_url(id: "c1")).to_return(status: 404)
 
-      expect { client.fetch_card(id: "c1") }.to raise_error(Trello::ApiError)
+      expect { client.fetch_card(id: "c1") }
+        .to raise_error(Trello::NotFoundError)
     end
   end
 

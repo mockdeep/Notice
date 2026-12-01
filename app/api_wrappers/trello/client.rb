@@ -117,9 +117,8 @@ class Trello::Client
 
   def request_json(method, url, **)
     response = HTTP.timeout(connect: 5, read: 10).public_send(method, url, **)
-    unless response.status.success?
-      raise Trello::ApiError, "Trello API error #{response.status.code}"
-    end
+    status = response.status
+    raise Trello::ApiError.for_status(status) unless status.success?
 
     JSON.parse(response.body, symbolize_names: true)
   rescue HTTP::Error, JSON::ParserError => e

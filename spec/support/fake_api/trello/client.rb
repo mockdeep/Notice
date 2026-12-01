@@ -45,7 +45,7 @@ class FakeApi::Trello::Client
 
   def fetch_card(id:)
     card = fetch_cards.find { |c| c.id == id }
-    card || (raise Trello::ApiError, "Trello API error 404")
+    card || (raise Trello::NotFoundError, "Trello API error 404")
   end
 
   def fake_card(id, name, checklists: [])

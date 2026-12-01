@@ -10,10 +10,7 @@ class Components::CheckRow < Components::Base
   def view_template
     li(class: ["check", "check-row"]) do
       status_icon
-      span(class: "check-row-name") do
-        span(class: "check-name") { @check.name }
-        span(class: "check-service") { @check.service }
-      end
+      name_and_source
       count
       goal unless @check.target.goal_reached?
       CheckActions(check: @check)
@@ -28,6 +25,14 @@ class Components::CheckRow < Components::Base
 
     span(class: classes) do
       Icon("fas", counted ? "check" : "minus", aria: { hidden: true })
+    end
+  end
+
+  def name_and_source
+    span(class: "check-row-name") do
+      span(class: "check-name") { @check.name }
+      span(class: "check-service") { @check.service }
+      CheckError(check: @check)
     end
   end
 

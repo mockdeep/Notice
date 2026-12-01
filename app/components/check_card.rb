@@ -15,6 +15,7 @@ class Components::CheckCard < Components::Base
       end
       h3(class: "check-name") { @check.name }
       count
+      CheckError(check: @check)
       CheckActions(check: @check)
     end
   end

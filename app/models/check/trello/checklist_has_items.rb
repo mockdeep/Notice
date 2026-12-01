@@ -21,7 +21,7 @@ class Check::Trello::ChecklistHasItems < Check
 
   def next_count
     unless checklist
-      raise ::Trello::ApiError, "Checklist #{checklist_id} not found"
+      raise ::Trello::NotFoundError, "Checklist #{checklist_id} not found"
     end
 
     checklist.incomplete_items.count

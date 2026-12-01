@@ -28,6 +28,13 @@ RSpec.describe "checks/index", :js do
     expect(page).to have_inactive_check(check.name).and have_no_active_checks
   end
 
+  it "shows why a check couldn't be refreshed" do
+    create(:check, refresh_error: "Couldn't find this in Trello.")
+    sign_in(default_user)
+
+    expect(page).to have_text("Couldn't find this in Trello.")
+  end
+
   it "links to the edit checks page" do
     check = create(:check)
     sign_in(default_user)

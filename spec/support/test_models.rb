@@ -13,6 +13,7 @@ module Test
       next_value = self.class.next_values.shift
 
       raise StandardError, "no next value provided" unless next_value
+      raise next_value if next_value.is_a?(Exception)
 
       next_value
     end
