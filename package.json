@@ -3,7 +3,7 @@
   "private": true,
   "packageManager": "pnpm@12.23.0",
   "engines": {
-    "node": "26.13.1"
+    "node": "26.14.0"
   },
   "dependencies": {
     "@fontsource/fredoka": "^5.3.0",
