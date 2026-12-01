@@ -4,14 +4,16 @@ require "rails_helper"
 
 RSpec.describe TrelloCheckTypesController do
   describe "#index" do
-    it "links to the new check page for each check type" do
-      integration = create(:trello_integration)
-      login_as(integration.user)
+    ["list_cards", "checklist_items"].each do |check_type|
+      it "links to the new #{check_type} check page" do
+        integration = create(:trello_integration)
+        login_as(integration.user)
 
-      get(trello_integration_check_types_path(integration))
+        get(trello_integration_check_types_path(integration))
 
-      path = new_trello_integration_check_path(integration)
-      expect(response.body).to include(%(href="#{path}"))
+        path = new_trello_integration_check_path(integration, check_type:)
+        expect(response.body).to include(%(href="#{path}"))
+      end
     end
 
     it "does not show another user's integration" do

@@ -113,6 +113,31 @@ RSpec.describe Trello::Client do
     end
   end
 
+  describe "#fetch_card" do
+    def card_url(id:)
+      "https://api.trello.com/1/cards/#{id}?checklists=all&#{auth_params.to_query}"
+    end
+
+    def card_json
+      checklist = { id: "cl1", name: "Todo", pos: 0, checkItems: [] }
+      { id: "c1", name: "card", checklists: [checklist] }.to_json
+    end
+
+    it "returns the card with its checklists" do
+      stub_request(:get, card_url(id: "c1")).to_return(body: card_json)
+
+      result = client.fetch_card(id: "c1")
+
+      expect(result.checklists.map(&:name)).to eq(["Todo"])
+    end
+
+    it "raises Trello::ApiError when the card is not found" do
+      stub_request(:get, card_url(id: "c1")).to_return(status: 404)
+
+      expect { client.fetch_card(id: "c1") }.to raise_error(Trello::ApiError)
+    end
+  end
+
   describe "#update_checklist_item" do
     def update_args
       { card_id: "c1", item_id: "i1", state: "complete" }

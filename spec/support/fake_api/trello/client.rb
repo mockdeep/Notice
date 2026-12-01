@@ -37,11 +37,32 @@ class FakeApi::Trello::Client
   end
 
   def fetch_cards(**)
-    [fake_card("card1", "Test Card 1"), fake_card("card2", "Test Card 2")]
+    [
+      fake_card("card1", "Test Card 1", checklists: [fake_checklist]),
+      fake_card("card2", "Test Card 2"),
+    ]
   end
 
-  def fake_card(id, name)
-    Trello::Card.new(id:, name:, short_url: "https://trello.com/c/#{id}")
+  def fetch_card(id:)
+    card = fetch_cards.find { |c| c.id == id }
+    card || (raise Trello::ApiError, "Trello API error 404")
+  end
+
+  def fake_card(id, name, checklists: [])
+    short_url = "https://trello.com/c/#{id}"
+    Trello::Card.new(id:, name:, short_url:, checklists:)
+  end
+
+  def fake_checklist
+    Trello::Checklist.new(
+      id: "checklist1",
+      name: "Todo",
+      check_items: [
+        { id: "item1", name: "Write code", state: "incomplete", pos: 1 },
+        { id: "item2", name: "Write tests", state: "incomplete", pos: 2 },
+        { id: "item3", name: "Plan", state: "complete", pos: 0 },
+      ],
+    )
   end
 
   def update_checklist_item(**); end

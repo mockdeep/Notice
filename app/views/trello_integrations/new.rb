@@ -8,7 +8,7 @@ class Views::TrelloIntegrations::New < Views::Base
   def view_template
     PageHeader(
       title: "Connect Trello",
-      subtitle: "Notice needs your permission to count cards in your lists.",
+      subtitle: "Notice needs your permission to count cards and checklists.",
     )
 
     link_to(@authorize_url, class: "btn-primary") do

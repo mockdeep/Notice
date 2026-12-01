@@ -1,6 +1,11 @@
 # frozen_string_literal: true
 
 class TrelloChecksController < ApplicationController
+  CHECK_CLASSES = {
+    "list_cards" => Check::Trello::ListHasCards,
+    "checklist_items" => Check::Trello::ChecklistHasItems,
+  }.freeze
+
   def new
     render(new_view)
   end
@@ -17,22 +22,33 @@ class TrelloChecksController < ApplicationController
   private
 
   def new_view
-    Views::TrelloChecks::New.new(check:, integration: trello_integration)
+    Views::TrelloChecks::New.new(check:, integration:, check_type:)
   end
 
   def check
-    @check ||= Check::Trello::ListHasCards.new(check_params)
+    @check ||= check_class.new(check_params)
   end
 
-  def trello_integration
-    @trello_integration ||=
-      current_user.integrations.find(params.fetch(:trello_integration_id))
+  def check_type
+    params.expect(:check_type)
+  end
+
+  def check_class
+    CHECK_CLASSES[check_type] || (raise ActionController::BadRequest)
+  end
+
+  def integration
+    @integration ||= current_user.integrations.trello.find(integration_id)
+  end
+
+  def integration_id
+    params.expect(:trello_integration_id)
   end
 
   def base_params
     {
       user: current_user,
-      integration: trello_integration,
+      integration:,
       target_attributes: {},
     }
   end
@@ -40,7 +56,7 @@ class TrelloChecksController < ApplicationController
   def check_params
     check_params =
       if params.key?(:check)
-        params.expect(check: [:board_id, :list_id, :name, :group_id])
+        params.expect(check: [*check_class::STEPS, :group_id])
       else
         {}
       end
