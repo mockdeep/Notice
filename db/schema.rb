@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -34,6 +34,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_120000) do
     t.datetime "updated_at", null: false
     t.bigint "latest_count_id"
     t.bigint "group_id", null: false
+    t.text "refresh_error"
     t.index ["group_id", "name"], name: "index_checks_on_group_id_and_name", unique: true
     t.index ["integration_id"], name: "index_checks_on_integration_id"
     t.index ["latest_count_id"], name: "index_checks_on_latest_count_id"

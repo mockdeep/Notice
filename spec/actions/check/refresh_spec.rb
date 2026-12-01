@@ -20,6 +20,41 @@ RSpec.describe Check::Refresh do
       .to invoke(:call).on(Target::Refresh).with(check.target)
   end
 
+  it "saves an error when the source is not found" do
+    check = create(:check)
+    Test::Check.next_values << Trello::NotFoundError.new
+
+    described_class.call(check)
+
+    expected = "Couldn't find this in test. It may have been deleted."
+    expect(check.reload.refresh_error).to eq(expected)
+  end
+
+  it "keeps the last count when the source is not found" do
+    check = create(:check, value: 4)
+    Test::Check.next_values << Github::NotFoundError.new
+
+    described_class.call(check)
+
+    expect(check.reload.last_value).to eq(4)
+  end
+
+  it "clears the error after a successful refresh" do
+    check = create(:check, refresh_error: "Gone")
+    Test::Check.next_values << 3
+
+    described_class.call(check)
+
+    expect(check.reload.refresh_error).to be_nil
+  end
+
+  it "lets other API errors through" do
+    check = create(:check)
+    Test::Check.next_values << Trello::ApiError.new
+
+    expect { described_class.call(check) }.to raise_error(Trello::ApiError)
+  end
+
   it "does not try to create a count for manual checks" do
     check = create(:manual_check)
 

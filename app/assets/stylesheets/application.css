@@ -712,6 +712,15 @@ main {
   font-weight: 600;
 }
 
+.check-error {
+  display: inline-flex;
+  gap: 6px;
+  align-items: baseline;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-danger-text);
+}
+
 .check-row .check-service {
   font-size: 13px;
   font-weight: 400;

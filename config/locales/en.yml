@@ -44,6 +44,8 @@ en:
       success: "Count updated"
       error: "Unable to update count"
   checks:
+    refresh:
+      not_found: "Couldn't find this in %{service}. It may have been deleted."
     show:
       not_trello: "Details view is only available for Trello checks"
       trello_error: "Could not load Trello cards. Check your Trello connection and try again."
