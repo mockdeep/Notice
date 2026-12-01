@@ -67,6 +67,15 @@ class FakeApi::Trello::Client
 
   def update_checklist_item(**); end
 
+  # A "revoked" token acts like one the user took back in Trello.
+  def username
+    if member_token == "revoked"
+      raise Trello::UnauthorizedError, "Trello API error 401"
+    end
+
+    FakeApi::Trello::Implementation::Member.new.username
+  end
+
   def fetch_boards
     FakeApi::Trello::Implementation::Board.all
   end

@@ -30,4 +30,19 @@ RSpec.describe Integration::Trello do
       end
     end
   end
+
+  describe "#token_valid?" do
+    it "returns true when Trello accepts the token" do
+      fake_implementation do
+        expect(create(:trello_integration).token_valid?).to be(true)
+      end
+    end
+
+    it "returns false when Trello rejects the token" do
+      fake_implementation do
+        integration = create(:trello_integration, member_token: "revoked")
+        expect(integration.token_valid?).to be(false)
+      end
+    end
+  end
 end

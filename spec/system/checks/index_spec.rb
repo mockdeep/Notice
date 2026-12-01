@@ -35,6 +35,16 @@ RSpec.describe "checks/index", :js do
     expect(page).to have_text("Couldn't find this in Trello.")
   end
 
+  it "links to reconnect a connection that lost access" do
+    integration = create(:trello_integration, needs_reconnect: true)
+    create(:check, integration:)
+    sign_in(default_user)
+
+    click_on("Reconnect")
+
+    expect(page).to have_heading("Connect Trello")
+  end
+
   it "links to the edit checks page" do
     check = create(:check)
     sign_in(default_user)

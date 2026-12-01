@@ -30,6 +30,19 @@ class Integration::Trello < Integration
     client.update_checklist_item(card_id:, item_id:, state:)
   end
 
+  def service
+    "Trello"
+  end
+
+  # Trello also answers 401 when the token is fine but lacks access to one
+  # board, so a 401 alone doesn't mean the connection is broken.
+  def token_valid?
+    client.username
+    true
+  rescue ::Trello::UnauthorizedError
+    false
+  end
+
   private
 
   def client

@@ -57,6 +57,10 @@ class Trello::Client
     boards.map { |board| Trello::Board.new(**board.slice(:id, :name, :url)) }
   end
 
+  def username
+    request_json(:get, trello_api_url("members/me"))[:username]
+  end
+
   private
 
   def developer_public_key
@@ -105,10 +109,6 @@ class Trello::Client
 
   def auth_params
     { key: developer_public_key, token: member_token }
-  end
-
-  def username
-    request_json(:get, trello_api_url("members/me"))[:username]
   end
 
   def checklist_item_url(card_id:, item_id:)

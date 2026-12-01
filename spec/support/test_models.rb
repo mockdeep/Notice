@@ -2,6 +2,11 @@
 
 module Test
   class Integration < Integration
+    attr_writer :token_valid
+
+    def token_valid?
+      @token_valid != false
+    end
   end
 
   class Check < Check
