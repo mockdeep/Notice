@@ -467,6 +467,7 @@ main {
 }
 
 .checks-attention,
+.checks-up-next,
 .checks-on-target {
   margin-bottom: var(--space-7);
 }
@@ -493,10 +494,12 @@ main {
   border-radius: var(--radius-pill);
 }
 
+.checks-up-next .section-heading,
 .checks-on-target .section-heading {
   color: var(--color-muted);
 }
 
+.checks-up-next .section-count,
 .checks-on-target .section-count,
 .section-count-zero {
   color: var(--color-ink);
