@@ -868,6 +868,10 @@ main {
   color: var(--color-muted);
 }
 
+.missing-check-row-error {
+  flex-basis: 100%;
+}
+
 .remove-list {
   padding-left: var(--space-5);
   margin-bottom: var(--space-4);
