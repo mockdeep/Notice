@@ -69,6 +69,13 @@ RSpec.describe Github::Client do
       expect { client.count_assigned_pull_requests }
         .to raise_error(Github::ApiError)
     end
+
+    it "does not treat a 422 as not found, since there's no repo" do
+      stub_request(:get, search_url).to_return(status: 422, body: "{}")
+
+      expect { client.count_assigned_pull_requests }
+        .to raise_error(Github::UnprocessableError)
+    end
   end
 
   describe "#count_open_pull_requests" do
@@ -79,6 +86,15 @@ RSpec.describe Github::Client do
 
       expect(client.count_open_pull_requests(repo: "rails/rails")).to eq(7)
     end
+
+    it "raises Github::NotFoundError when GitHub can't search the repo" do
+      query = { q: "repo:rails/gone is:pr is:open", per_page: 1 }.to_query
+      stub_request(:get, "https://api.github.com/search/issues?#{query}")
+        .to_return(status: 422, body: "{}")
+
+      expect { client.count_open_pull_requests(repo: "rails/gone") }
+        .to raise_error(Github::NotFoundError)
+    end
   end
 
   describe "#count_open_issues" do
@@ -88,6 +104,15 @@ RSpec.describe Github::Client do
         .to_return(body: { total_count: 9, items: [] }.to_json)
 
       expect(client.count_open_issues(repo: "rails/rails")).to eq(9)
+    end
+
+    it "raises Github::NotFoundError when GitHub can't search the repo" do
+      query = { q: "repo:rails/gone is:issue is:open", per_page: 1 }.to_query
+      stub_request(:get, "https://api.github.com/search/issues?#{query}")
+        .to_return(status: 422, body: "{}")
+
+      expect { client.count_open_issues(repo: "rails/gone") }
+        .to raise_error(Github::NotFoundError)
     end
   end
 
