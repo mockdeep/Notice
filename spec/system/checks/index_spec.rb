@@ -77,6 +77,23 @@ RSpec.describe "checks/index", :js do
     expect(page).to have_heading("Edit check").and have_text(check.name)
   end
 
+  it "has a button to open active checks, leaving out manual ones" do
+    create(:check, value: 5)
+    create(:manual_check, value: 5)
+    sign_in(default_user)
+
+    button = find_button("Open all")
+
+    expect(button["data-open-tabs-urls-value"]).to eq(["/test"].to_json)
+  end
+
+  it "has no button to open checks when only manual ones are active" do
+    check = create(:manual_check, value: 5)
+    sign_in(default_user)
+
+    expect(page).to have_active_check(check.name).and have_no_button("Open all")
+  end
+
   it "allows refreshing checks" do
     Test::Check.next_values << 52
     check = create(:check)
