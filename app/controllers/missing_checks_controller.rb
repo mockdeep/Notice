@@ -12,7 +12,7 @@ class MissingChecksController < ApplicationController
       flash[:success] = t(".success", name: check.name)
       redirect_to(missing_checks_path)
     else
-      view = Views::MissingChecks::Index.new(groups:, failed_check: check)
+      view = Views::MissingChecks::Index.new(groups:, failed_checks: [check])
       render(view, status: :unprocessable_content)
     end
   end
