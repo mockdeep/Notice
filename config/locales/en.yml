@@ -123,3 +123,13 @@ en:
         install_app_private: "If it's a private repo,"
         install_app_private_link: "install the Notice app on GitHub"
         install_app_then: "and give it this repository, then click Next again."
+    missing_checks:
+      index:
+        title: "Missing checks"
+        subtitle: "GitHub repo checks your groups don't have yet."
+        all_clear_title: "Nothing missing."
+        all_clear: "Every repo in your groups has every type of repo check."
+        types:
+          repo_has_open_issues: "Open issues"
+          repo_has_open_pull_requests: "Open PRs"
+          repo_has_dependabot_alerts: "Dependabot alerts"
