@@ -23,13 +23,15 @@ class Github::Client
     "#{WEB_ENDPOINT}/login/oauth/authorize?#{params.to_query}"
   end
 
+  # Returns a hash with :access_token, :refresh_token and :expires_in.
   def self.exchange_code(code:)
-    url = "#{WEB_ENDPOINT}/login/oauth/access_token"
-    form = { client_id:, client_secret:, code: }
-    data = request_json(:post, url, form:)
+    request_tokens(code:)
+  end
 
-    data[:access_token] ||
-      (raise Github::ApiError, "GitHub token exchange failed: #{data[:error]}")
+  # GitHub hands back a new refresh token each time, and the old one stops
+  # working.
+  def self.refresh_tokens(refresh_token:)
+    request_tokens(grant_type: "refresh_token", refresh_token:)
   end
 
   def self.request_json(method, url, headers: {}, **)
@@ -84,6 +86,26 @@ class Github::Client
     raise error_class, "GitHub API error #{status.code}"
   end
   private_class_method :raise_for_status
+
+  def self.request_tokens(**form)
+    url = "#{WEB_ENDPOINT}/login/oauth/access_token"
+    form = { client_id:, client_secret:, **form }
+    data = request_json(:post, url, form:)
+    raise_for_token_error(data[:error]) if data[:error]
+
+    data.slice(:access_token, :refresh_token, :expires_in)
+  end
+  private_class_method :request_tokens
+
+  # GitHub answers token errors with a 200 and an `error` field.
+  def self.raise_for_token_error(error)
+    error_class =
+      if error == "bad_refresh_token" then Github::UnauthorizedError
+      else Github::ApiError
+      end
+    raise error_class, "GitHub token request failed: #{error}"
+  end
+  private_class_method :raise_for_token_error
 
   private
 
