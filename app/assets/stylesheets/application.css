@@ -737,7 +737,8 @@ main {
   color: var(--color-ink);
 }
 
-.check-row-goal {
+.check-row-goal,
+.check-row-due {
   display: inline-flex;
   gap: 6px;
   align-items: center;
@@ -747,6 +748,10 @@ main {
   color: var(--color-ink);
   background-color: var(--color-butter);
   border-radius: var(--radius-pill);
+}
+
+.check-row-due {
+  background-color: var(--color-sand);
 }
 
 .btn-small {

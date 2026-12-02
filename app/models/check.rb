@@ -35,6 +35,13 @@ class Check < ApplicationRecord
     checks.select(&:active?).map(&:priority).max_by { PRIORITIES.index(it) }
   end
 
+  # The checks that will become active in the next week, each mapped to the
+  # day it will. Soonest first, keeping the given order within each day.
+  def self.up_next(checks)
+    checks.index_with(&:next_active_date).compact
+      .sort_by.with_index { |(_, date), index| [date, index] }.to_h
+  end
+
   def self.model_name
     ActiveModel::Name.new(base_class)
   end
@@ -51,6 +58,17 @@ class Check < ApplicationRecord
 
   def active?
     last_value.present? && last_value > target.value
+  end
+
+  # The first day in the next week when the target will drop below the
+  # latest count, if the count stays the same. Nil when that won't happen.
+  # The week ends the day before today's weekday comes round again, so
+  # each day in it has its own name.
+  def next_active_date
+    return if last_value.nil?
+
+    today = Time.zone.today
+    (today..(today + 6)).find { last_value > target.value_on(it) }
   end
 
   # Every check is normal priority until checks get a priority setting.

@@ -30,7 +30,20 @@ class Target < ApplicationRecord
     value == goal_value
   end
 
+  # The target's value on the given day, if it keeps dropping on schedule.
+  # A drop that's overdue counts as happening today.
+  def value_on(date)
+    return value if date < next_drop_date
+
+    drops = (Integer(date - next_drop_date) / delta_interval_days) + 1
+    [goal_value, value - (drops * delta)].max
+  end
+
   private
+
+  def next_drop_date
+    [next_refresh_at.to_date, Time.zone.today].max
+  end
 
   def reschedule_refresh
     self.next_refresh_at = Time.zone.today + delta_interval_days
