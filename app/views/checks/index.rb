@@ -38,7 +38,10 @@ class Views::Checks::Index < Views::Base
 
   def attention_section
     section(class: "checks-attention", aria: { labelledby: "attention" }) do
-      section_heading("attention", "Needs attention", @attention_checks.count)
+      div(class: "section-heading-row") do
+        section_heading("attention", "Needs attention", @attention_checks.count)
+        OpenAllButton(checks: @attention_checks)
+      end
 
       if @attention_checks.any?
         by_group(@attention_checks) do |checks|

@@ -14,3 +14,6 @@ application.register("dialog", DialogController);
 
 import HotkeysController from "./hotkeys_controller";
 application.register("hotkeys", HotkeysController);
+
+import OpenTabsController from "./open_tabs_controller";
+application.register("open-tabs", OpenTabsController);

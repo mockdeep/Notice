@@ -492,6 +492,19 @@ main {
   font-size: 24px;
 }
 
+.section-heading-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.section-heading-row .section-heading {
+  margin-bottom: 0;
+}
+
 .section-count {
   box-sizing: border-box;
   display: inline-flex;
