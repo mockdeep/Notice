@@ -67,8 +67,18 @@ RSpec.describe Check::Refresh do
 
   it "marks the connection for reconnect when its login is rejected" do
     check = create(:check)
-    check.integration.token_valid = false
+    check.integration.login_broken = true
     Test::Check.next_values << Trello::UnauthorizedError.new
+
+    described_class.call(check)
+
+    expect(check.integration.reload.needs_reconnect).to be(true)
+  end
+
+  it "marks the connection for reconnect when GitHub rejects its login" do
+    check = create(:check)
+    check.integration.login_broken = true
+    Test::Check.next_values << Github::UnauthorizedError.new
 
     described_class.call(check)
 
@@ -77,7 +87,7 @@ RSpec.describe Check::Refresh do
 
   it "saves a not found error when the login works but access is denied" do
     check = create(:check)
-    check.integration.token_valid = true
+    check.integration.login_broken = false
     Test::Check.next_values << Trello::UnauthorizedError.new
 
     described_class.call(check)

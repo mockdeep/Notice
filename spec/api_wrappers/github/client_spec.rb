@@ -110,6 +110,13 @@ RSpec.describe Github::Client do
       expect(client.repo_exists?(repo: "rails/rails")).to be(false)
     end
 
+    it "raises Github::UnauthorizedError when the token is rejected" do
+      stub_request(:get, repo_url).to_return(status: 401, body: "{}")
+
+      expect { client.repo_exists?(repo: "rails/rails") }
+        .to raise_error(Github::UnauthorizedError)
+    end
+
     it "raises Github::ApiError on other errors" do
       stub_request(:get, repo_url).to_return(status: 500, body: "")
 

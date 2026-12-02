@@ -2,10 +2,10 @@
 
 module Test
   class Integration < Integration
-    attr_writer :token_valid
+    attr_writer :login_broken
 
-    def token_valid?
-      @token_valid != false
+    def login_broken?
+      @login_broken == true
     end
   end
 

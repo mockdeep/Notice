@@ -34,13 +34,13 @@ class Integration::Trello < Integration
     "Trello"
   end
 
-  # Trello also answers 401 when the token is fine but lacks access to one
-  # board, so a 401 alone doesn't mean the connection is broken.
-  def token_valid?
+  # Called after a 401. Trello also answers 401 when the token is fine but
+  # lacks access to one board, so check the token on its own.
+  def login_broken?
     client.username
-    true
-  rescue ::Trello::UnauthorizedError
     false
+  rescue ::Trello::UnauthorizedError
+    true
   end
 
   private

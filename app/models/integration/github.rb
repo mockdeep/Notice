@@ -23,6 +23,16 @@ class Integration::Github < Integration
     client_class.authorize_url(state:)
   end
 
+  def service
+    "GitHub"
+  end
+
+  # Called after a 401. GitHub only answers 401 for a bad token, never for
+  # a single repo, so there's nothing to double-check.
+  def login_broken?
+    true
+  end
+
   def web_endpoint
     self.class.client_class.web_endpoint
   end

@@ -6,6 +6,8 @@ class Check::Refresh
   # Only errors the user can fix, by removing or replacing the check.
   # Others, like network blips, are left to fail quietly and retry.
   NOT_FOUND_ERRORS = [Trello::NotFoundError, Github::NotFoundError].freeze
+  UNAUTHORIZED_ERRORS =
+    [Trello::UnauthorizedError, Github::UnauthorizedError].freeze
 
   def call(check)
     # Every call would fail until the user reconnects.
@@ -18,7 +20,7 @@ class Check::Refresh
     Target::Refresh.call(check.target)
   rescue *NOT_FOUND_ERRORS
     save_not_found(check)
-  rescue Trello::UnauthorizedError
+  rescue *UNAUTHORIZED_ERRORS
     unauthorized(check)
   end
 
@@ -26,10 +28,10 @@ class Check::Refresh
 
   def unauthorized(check)
     integration = check.integration
-    if integration.token_valid?
-      save_not_found(check)
-    else
+    if integration.login_broken?
       integration.update!(needs_reconnect: true)
+    else
+      save_not_found(check)
     end
   end
 

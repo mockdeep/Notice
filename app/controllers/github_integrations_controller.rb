@@ -1,9 +1,11 @@
 # frozen_string_literal: true
 
 class GithubIntegrationsController < ApplicationController
+  include ReconnectsIntegration
+
   def new
     integration = current_user.integrations.github.first
-    if integration
+    if integration && !integration.needs_reconnect?
       redirect_to(github_integration_check_types_path(integration))
     else
       url = github_authorize_url
@@ -16,15 +18,24 @@ class GithubIntegrationsController < ApplicationController
       raise ActionController::RoutingError, "Not Found"
     end
 
-    integration = Integration::Github.create!(integration_params)
-
-    redirect_to(github_integration_check_types_path(integration))
+    integration = Integration::Github.find_or_initialize_by(user: current_user)
+    if integration.needs_reconnect?
+      reconnect(integration)
+    else
+      integration.update!(code:)
+      redirect_to(github_integration_check_types_path(integration))
+    end
   end
 
   private
 
-  def integration_params
-    { user: current_user, code: params.fetch(:code) }
+  def code
+    params.fetch(:code)
+  end
+
+  def reconnect(integration)
+    integration.update!(code:, needs_reconnect: false)
+    reconnected(integration)
   end
 
   def github_authorize_url
