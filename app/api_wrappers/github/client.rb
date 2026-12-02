@@ -52,13 +52,13 @@ class Github::Client
   end
 
   def count_open_pull_requests(repo:)
-    count_search_results("repo:#{repo} is:pr is:open")
+    count_repo_search_results(repo, "is:pr is:open")
   end
 
   # Uses search rather than the repo's `open_issues_count`, which also
   # counts pull requests.
   def count_open_issues(repo:)
-    count_search_results("repo:#{repo} is:issue is:open")
+    count_repo_search_results(repo, "is:issue is:open")
   end
 
   def repo_exists?(repo:)
@@ -78,6 +78,7 @@ class Github::Client
     error_class =
       if status.not_found? then Github::NotFoundError
       elsif status.unauthorized? then Github::UnauthorizedError
+      elsif status.code == 422 then Github::UnprocessableError
       else Github::ApiError
       end
     raise error_class, "GitHub API error #{status.code}"
@@ -85,6 +86,14 @@ class Github::Client
   private_class_method :raise_for_status
 
   private
+
+  # Search answers 422 when a repo in the query doesn't exist (or we can't
+  # see it), rather than 404.
+  def count_repo_search_results(repo, query)
+    count_search_results("repo:#{repo} #{query}")
+  rescue Github::UnprocessableError
+    raise Github::NotFoundError, "GitHub repo #{repo} not found"
+  end
 
   def count_search_results(query)
     params = { q: query, per_page: 1 }
