@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
 class Views::MissingChecks::Index < Views::Base
-  # A failed check is one that couldn't be added. Its row shows why.
-  def initialize(groups:, failed_check: nil)
+  # Failed checks are ones that couldn't be added. Their rows show why.
+  def initialize(groups:, failed_checks: [])
     super()
-    @failed_check = failed_check
+    @failed_checks = failed_checks
     missing_by_group = groups.index_with(&:missing_repo_checks)
     @missing_by_group = missing_by_group.reject { |_, missing| missing.empty? }
   end
@@ -23,7 +23,7 @@ class Views::MissingChecks::Index < Views::Base
 
   def group_section(group, missing)
     section(class: "missing-checks-group") do
-      h2(class: "missing-checks-group-heading") { group.name }
+      group_heading(group)
       ul(class: "missing-check-rows") do
         missing.each do |repo, check_classes|
           check_classes.each { missing_check_row(group, repo, it) }
@@ -53,19 +53,38 @@ class Views::MissingChecks::Index < Views::Base
     )
   end
 
-  def row_errors(group, repo, check_class)
-    return unless failed?(group, repo, check_class)
-
-    span(class: "missing-check-row-error check-error") do
-      Icon("fas", "triangle-exclamation", aria: { hidden: true })
-      plain(@failed_check.errors.full_messages.to_sentence)
+  def group_heading(group)
+    div(class: "missing-checks-group-heading") do
+      h2 { group.name }
+      add_all_button(group)
     end
   end
 
-  def failed?(group, repo, check_class)
-    @failed_check.is_a?(check_class) &&
-      @failed_check.group_id == group.id &&
-      @failed_check.repo.casecmp?(repo)
+  def add_all_button(group)
+    button_to(
+      translate(:add_all),
+      group_missing_checks_path(group),
+      class: "btn btn-small",
+      aria: { label: translate(:add_all_label, group: group.name) },
+    )
+  end
+
+  def row_errors(group, repo, check_class)
+    failed_check = find_failed_check(group, repo, check_class)
+    return unless failed_check
+
+    span(class: "missing-check-row-error check-error") do
+      Icon("fas", "triangle-exclamation", aria: { hidden: true })
+      plain(failed_check.errors.full_messages.to_sentence)
+    end
+  end
+
+  def find_failed_check(group, repo, check_class)
+    @failed_checks.find do |check|
+      check.is_a?(check_class) &&
+        check.group_id == group.id &&
+        check.repo.casecmp?(repo)
+    end
   end
 
   def all_clear

@@ -12,7 +12,9 @@ Rails.application.routes.draw do
     resources :refreshes, only: [:create]
   end
 
-  resources :groups, except: [:show]
+  resources :groups, except: [:show] do
+    resources :missing_checks, only: [:create], controller: "group_missing_checks"
+  end
   resources :missing_checks, only: [:index, :create]
 
   resources :checks, only: [:index, :new, :show, :edit, :update, :destroy] do
