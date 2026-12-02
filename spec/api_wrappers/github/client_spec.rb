@@ -151,6 +151,72 @@ RSpec.describe Github::Client do
     end
   end
 
+  describe ".install_url" do
+    it "links to the app's install page" do
+      slug = Rails.configuration.x.github.app_slug
+      expected = "https://github.com/apps/#{slug}/installations/new"
+
+      expect(described_class.install_url).to eq(expected)
+    end
+  end
+
+  describe "#count_open_dependabot_alerts" do
+    def alerts_url(**params)
+      query = { state: "open", per_page: 100, **params }.to_query
+      "https://api.github.com/repos/rails/rails/dependabot/alerts?#{query}"
+    end
+
+    def count
+      client.count_open_dependabot_alerts(repo: "rails/rails")
+    end
+
+    def stub_forbidden(message)
+      stub_request(:get, alerts_url)
+        .to_return(status: 403, body: { message: }.to_json)
+    end
+
+    it "counts the open alerts" do
+      stub_request(:get, alerts_url)
+        .with(headers: { "Authorization" => "Bearer blah" })
+        .to_return(body: [{}, {}].to_json)
+
+      expect(count).to eq(2)
+    end
+
+    it "follows the next page link" do
+      next_link = %(<#{alerts_url(after: "x")}>; rel="next")
+      stub_request(:get, alerts_url)
+        .to_return(body: [{}, {}].to_json, headers: { "Link" => next_link })
+      stub_request(:get, alerts_url(after: "x")).to_return(body: [{}].to_json)
+
+      expect(count).to eq(3)
+    end
+
+    it "raises Github::AppNotInstalledError when the app can't see it" do
+      stub_forbidden("Resource not accessible by integration")
+
+      expect { count }.to raise_error(Github::AppNotInstalledError)
+    end
+
+    it "raises Github::AlertsDisabledError when alerts are turned off" do
+      stub_forbidden("Dependabot alerts are disabled for this repository.")
+
+      expect { count }.to raise_error(Github::AlertsDisabledError)
+    end
+
+    it "raises Github::ForbiddenError for other 403s" do
+      stub_forbidden("API rate limit exceeded")
+
+      expect { count }.to raise_error(Github::ForbiddenError)
+    end
+
+    it "raises Github::NotFoundError when the repo is missing" do
+      stub_request(:get, alerts_url).to_return(status: 404, body: "{}")
+
+      expect { count }.to raise_error(Github::NotFoundError)
+    end
+  end
+
   describe "#repo_exists?" do
     def repo_url
       "https://api.github.com/repos/rails/rails"

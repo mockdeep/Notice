@@ -15,6 +15,8 @@ Set these environment variables:
 * `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`, from a GitHub App with
   user token expiry on, read-only "Dependabot alerts" permission, and a
   callback URL of `<host>/github_integrations/create`
+* `GITHUB_APP_SLUG`, the app's name as it appears in its URL
+  (`github.com/apps/<slug>`)
 * `NOTICE_TRELLO_DEVELOPER_PUBLIC_KEY`
 
 Then install dependencies and set up the database:

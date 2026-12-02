@@ -30,10 +30,25 @@ class Views::GithubChecks::New < Views::Base
     end
   end
 
+  def install_app_hint
+    return unless @check.errors.of_kind?(:repo, :app_not_installed)
+
+    p(class: "field-hint") do
+      link_to(
+        translate(:install_app),
+        @integration.install_url,
+        target: "_blank",
+        rel: "noopener",
+      )
+      plain(" #{translate(:install_app_then)}")
+    end
+  end
+
   def repo_field(form)
     div(class: "field") do
       form.label(:repo)
       form.text_field(:repo, placeholder: translate(:repo_hint))
+      install_app_hint
     end
   end
 

@@ -8,6 +8,7 @@ class Integration::Github < Integration
   store_accessor :data, :access_token, :refresh_token, :access_token_expires_at
   delegate(
     :count_assigned_pull_requests,
+    :count_open_dependabot_alerts,
     :count_open_issues,
     :count_open_pull_requests,
     :repo_exists?,
@@ -38,6 +39,10 @@ class Integration::Github < Integration
 
   def web_endpoint
     self.class.client_class.web_endpoint
+  end
+
+  def install_url
+    self.class.client_class.install_url
   end
 
   def code=(code)

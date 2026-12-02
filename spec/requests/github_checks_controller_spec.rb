@@ -51,6 +51,20 @@ RSpec.describe GithubChecksController do
       expect(response.body).to include(%(value="rails/rails"))
     end
 
+    it "links to the app install page when the app can't read alerts" do
+      check = { repo: "rails/no-app" }
+      get_new(check_type: "repo_dependabot_alerts", check:)
+
+      expect(response.body).to include("/github/apps/notice/installations/new")
+    end
+
+    it "does not link to the app install page for other errors" do
+      check = { repo: "rails/nope" }
+      get_new(check_type: "repo_dependabot_alerts", check:)
+
+      expect(response.body).not_to include("installations/new")
+    end
+
     it "responds with bad request for an unknown check type" do
       get_new(check_type: "nope")
 
@@ -67,6 +81,11 @@ RSpec.describe GithubChecksController do
     it "creates a repo issues check" do
       expect { post_create(check_type: "repo_issues") }
         .to change(Check::Github::RepoHasOpenIssues, :count).by(1)
+    end
+
+    it "creates a repo Dependabot alerts check" do
+      expect { post_create(check_type: "repo_dependabot_alerts") }
+        .to change(Check::Github::RepoHasDependabotAlerts, :count).by(1)
     end
 
     it "redirects to the checks list" do

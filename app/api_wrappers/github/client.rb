@@ -3,6 +3,12 @@
 class Github::Client
   WEB_ENDPOINT = "https://github.com"
   API_ENDPOINT = "https://api.github.com"
+  # GitHub answers 403 with these messages when we can't read a repo's
+  # Dependabot alerts.
+  DEPENDABOT_ERRORS = {
+    "Resource not accessible by integration" => Github::AppNotInstalledError,
+    "Dependabot alerts are disabled" => Github::AlertsDisabledError,
+  }.freeze
 
   attr_accessor :access_token
 
@@ -14,8 +20,18 @@ class Github::Client
     Rails.configuration.x.github.client_secret
   end
 
+  def self.app_slug
+    Rails.configuration.x.github.app_slug
+  end
+
   def self.web_endpoint
     WEB_ENDPOINT
+  end
+
+  # Where people install the GitHub App on their account or org, or pick
+  # which repos it can see.
+  def self.install_url
+    "#{WEB_ENDPOINT}/apps/#{app_slug}/installations/new"
   end
 
   def self.authorize_url(state:)
@@ -32,17 +48,6 @@ class Github::Client
   # working.
   def self.refresh_tokens(refresh_token:)
     request_tokens(grant_type: "refresh_token", refresh_token:)
-  end
-
-  def self.request_json(method, url, headers: {}, **)
-    response = HTTP.timeout(connect: 5, read: 10)
-      .headers(accept: "application/json", **headers)
-      .public_send(method, url, **)
-    raise_for_status(response.status)
-
-    JSON.parse(response.body, symbolize_names: true)
-  rescue HTTP::Error, JSON::ParserError => e
-    raise Github::ApiError, "GitHub request failed: #{e.message}"
   end
 
   def initialize(access_token:)
@@ -63,34 +68,27 @@ class Github::Client
     count_repo_search_results(repo, "is:issue is:open")
   end
 
+  # The list API has no total, so this fetches the alerts, 100 at a time.
+  def count_open_dependabot_alerts(repo:)
+    params = { state: "open", per_page: 100 }.to_query
+    url = "#{API_ENDPOINT}/repos/#{repo}/dependabot/alerts?#{params}"
+    Github::Request.get_all_pages(url, headers: api_headers).size
+  rescue Github::ForbiddenError => e
+    raise_for_dependabot_error(e)
+  end
+
   def repo_exists?(repo:)
-    self.class.request_json(
-      :get,
-      "#{API_ENDPOINT}/repos/#{repo}",
-      headers: api_headers,
-    )
+    url = "#{API_ENDPOINT}/repos/#{repo}"
+    Github::Request.get_json(url, headers: api_headers)
     true
   rescue Github::NotFoundError
     false
   end
 
-  def self.raise_for_status(status)
-    return if status.success?
-
-    error_class =
-      if status.not_found? then Github::NotFoundError
-      elsif status.unauthorized? then Github::UnauthorizedError
-      elsif status.code == 422 then Github::UnprocessableError
-      else Github::ApiError
-      end
-    raise error_class, "GitHub API error #{status.code}"
-  end
-  private_class_method :raise_for_status
-
   def self.request_tokens(**form)
     url = "#{WEB_ENDPOINT}/login/oauth/access_token"
     form = { client_id:, client_secret:, **form }
-    data = request_json(:post, url, form:)
+    data = Github::Request.post_json(url, form:)
     raise_for_token_error(data[:error]) if data[:error]
 
     data.slice(:access_token, :refresh_token, :expires_in)
@@ -109,6 +107,15 @@ class Github::Client
 
   private
 
+  # Other 403s, like rate limits, are left as they are.
+  def raise_for_dependabot_error(error)
+    _, error_class =
+      DEPENDABOT_ERRORS.find { |text, _| error.message.include?(text) }
+    raise error if error_class.nil?
+
+    raise error_class, error.message
+  end
+
   # Search answers 422 when a repo in the query doesn't exist (or we can't
   # see it), rather than 404.
   def count_repo_search_results(repo, query)
@@ -120,7 +127,7 @@ class Github::Client
   def count_search_results(query)
     params = { q: query, per_page: 1 }
     url = "#{API_ENDPOINT}/search/issues"
-    data = self.class.request_json(:get, url, headers: api_headers, params:)
+    data = Github::Request.get_json(url, headers: api_headers, params:)
 
     data[:total_count]
   end

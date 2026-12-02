@@ -5,6 +5,7 @@ class Views::GithubCheckTypes::Index < Views::Base
     { key: :assigned_pull_requests, icon: ["fas", "user"] },
     { key: :repo_pull_requests, icon: ["fas", "code-pull-request"] },
     { key: :repo_issues, icon: ["fas", "circle-dot"] },
+    { key: :repo_dependabot_alerts, icon: ["fas", "shield-halved"] },
   ].freeze
 
   def initialize(integration:)

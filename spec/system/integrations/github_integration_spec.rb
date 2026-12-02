@@ -89,6 +89,23 @@ RSpec.describe "GitHub integration", :js do
     expect(page).to have_check("Rails issues")
   end
 
+  it "allows a user to add a check for Dependabot alerts in a repo" do
+    sign_in(default_user)
+    start_github_check("Dependabot alerts in a repo")
+    input_repo("rails/rails")
+    input_name("Rails alerts")
+
+    expect(page).to have_check("Rails alerts")
+  end
+
+  it "links to the app install page when the app can't read alerts" do
+    sign_in(default_user)
+    start_github_check("Dependabot alerts in a repo")
+    input_repo("rails/no-app")
+
+    expect(page).to have_link("Install the Notice app on GitHub")
+  end
+
   it "pre-fills a name based on the repo" do
     sign_in(default_user)
     start_github_check("Open issues in a repo")
