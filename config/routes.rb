@@ -13,6 +13,7 @@ Rails.application.routes.draw do
   end
 
   resources :groups, except: [:show]
+  resources :missing_checks, only: [:index]
 
   resources :checks, only: [:index, :new, :show, :edit, :update, :destroy] do
     resources :counts, only: [:new, :create], controller: "check_counts"

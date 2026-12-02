@@ -9,6 +9,16 @@ module Check::Github::RepoCheck
 
   STEPS = ["repo", "name"].freeze
 
+  # Every check type that counts something in one repo. A method rather
+  # than a constant, since the classes include this module.
+  def self.check_classes
+    [
+      Check::Github::RepoHasOpenIssues,
+      Check::Github::RepoHasOpenPullRequests,
+      Check::Github::RepoHasDependabotAlerts,
+    ]
+  end
+
   included do
     store_accessor :data, :repo
     # Only look the repo up when it's set, so refreshes don't call GitHub
