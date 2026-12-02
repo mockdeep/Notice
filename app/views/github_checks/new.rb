@@ -30,18 +30,23 @@ class Views::GithubChecks::New < Views::Base
     end
   end
 
+  # A private repo the app can't see looks the same as a missing one, so
+  # "not found" gets the hint too.
   def install_app_hint
-    return unless @check.errors.of_kind?(:repo, :app_not_installed)
-
-    p(class: "field-hint") do
-      link_to(
-        translate(:install_app),
-        @integration.install_url,
-        target: "_blank",
-        rel: "noopener",
-      )
-      plain(" #{translate(:install_app_then)}")
+    if @check.errors.of_kind?(:repo, :app_not_installed)
+      p(class: "field-hint") { install_app_text(translate(:install_app)) }
+    elsif @check.errors.of_kind?(:repo, :not_found)
+      p(class: "field-hint") do
+        plain("#{translate(:install_app_private)} ")
+        install_app_text(translate(:install_app_private_link))
+      end
     end
+  end
+
+  def install_app_text(link_text)
+    url = @integration.install_url
+    link_to(link_text, url, target: "_blank", rel: "noopener")
+    plain(" #{translate(:install_app_then)}")
   end
 
   def repo_field(form)

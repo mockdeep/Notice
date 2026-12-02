@@ -95,10 +95,10 @@ en:
           about: "Count open pull requests assigned to you."
         repo_pull_requests:
           name: "Open PRs in a repo"
-          about: "Count open pull requests in a public repository."
+          about: "Count open pull requests in a repository."
         repo_issues:
           name: "Open issues in a repo"
-          about: "Count open issues in a public repository."
+          about: "Count open issues in a repository."
         repo_dependabot_alerts:
           name: "Dependabot alerts in a repo"
           about: "Count open Dependabot alerts in a repository."
@@ -120,4 +120,6 @@ en:
         repo_title: "Pick a repository"
         repo_hint: "owner/name or a GitHub URL"
         install_app: "Install the Notice app on GitHub"
+        install_app_private: "If it's a private repo,"
+        install_app_private_link: "install the Notice app on GitHub"
         install_app_then: "and give it this repository, then click Next again."
