@@ -21,7 +21,7 @@ class CheckCountsController < ApplicationController
   private
 
   def handle_save_success(count)
-    check.update!(latest_count: count)
+    check.update_latest_count!(count)
     flash[:success] = t(".success")
     redirect_to(checks_path)
   end

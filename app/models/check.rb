@@ -88,6 +88,12 @@ class Check < ApplicationRecord
     latest_count && latest_count.value
   end
 
+  # Makes the given count the latest one, floating the target with it.
+  def update_latest_count!(count, **attributes)
+    target.float(from: last_value, to: count.value)
+    update!(latest_count: count, **attributes)
+  end
+
   private
 
   def group_belongs_to_user

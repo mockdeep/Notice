@@ -15,7 +15,7 @@ class Check::Refresh
 
     unless check.manual?
       count = check.counts.create!(value: check.next_count)
-      check.update!(latest_count: count, refresh_error: nil)
+      check.update_latest_count!(count, refresh_error: nil)
     end
     Target::Refresh.call(check.target)
   rescue *NOT_FOUND_ERRORS
