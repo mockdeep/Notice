@@ -20,4 +20,10 @@ RSpec.describe Integration::Github do
       end
     end
   end
+
+  describe "#login_broken?" do
+    it "is always true, since GitHub only sends 401 for a bad token" do
+      expect(described_class.new.login_broken?).to be(true)
+    end
+  end
 end

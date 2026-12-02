@@ -31,17 +31,17 @@ RSpec.describe Integration::Trello do
     end
   end
 
-  describe "#token_valid?" do
-    it "returns true when Trello accepts the token" do
+  describe "#login_broken?" do
+    it "returns false when Trello accepts the token" do
       fake_implementation do
-        expect(create(:trello_integration).token_valid?).to be(true)
+        expect(create(:trello_integration).login_broken?).to be(false)
       end
     end
 
-    it "returns false when Trello rejects the token" do
+    it "returns true when Trello rejects the token" do
       fake_implementation do
         integration = create(:trello_integration, member_token: "revoked")
-        expect(integration.token_valid?).to be(false)
+        expect(integration.login_broken?).to be(true)
       end
     end
   end

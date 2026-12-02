@@ -5,6 +5,7 @@
 class Components::ReconnectBanner < Components::Base
   RECONNECT_PATHS = {
     "Integration::Trello" => :new_trello_integration_path,
+    "Integration::Github" => :new_github_integration_path,
   }.freeze
 
   def initialize(integration:)

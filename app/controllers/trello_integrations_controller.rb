@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class TrelloIntegrationsController < ApplicationController
+  include ReconnectsIntegration
+
   def new
     integration = current_user.integrations.trello.first
     if integration && !integration.needs_reconnect?
@@ -34,12 +36,7 @@ class TrelloIntegrationsController < ApplicationController
 
   def reconnect(integration)
     integration.update!(member_token: token, needs_reconnect: false)
-    integration.checks.each do |check|
-      CallableJob.perform_later("Check::Refresh", check)
-    end
-
-    flash[:success] = t(".reconnected")
-    redirect_to(checks_path)
+    reconnected(integration)
   end
 
   def trello_authorize_url

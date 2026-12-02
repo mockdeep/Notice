@@ -75,7 +75,11 @@ class Github::Client
   def self.raise_for_status(status)
     return if status.success?
 
-    error_class = status.not_found? ? Github::NotFoundError : Github::ApiError
+    error_class =
+      if status.not_found? then Github::NotFoundError
+      elsif status.unauthorized? then Github::UnauthorizedError
+      else Github::ApiError
+      end
     raise error_class, "GitHub API error #{status.code}"
   end
   private_class_method :raise_for_status
