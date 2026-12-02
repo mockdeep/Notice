@@ -2,8 +2,9 @@
 
 # Specs for Check::Github::RepoCheck. The including spec must define
 # `build_check(**attributes)` and `create_check`, and use the fake GitHub
-# client.
-RSpec.shared_examples("a GitHub repo check") do
+# client. `lookup` is the integration method the check uses to look up the
+# repo.
+RSpec.shared_examples("a GitHub repo check") do |lookup: :repo_exists?|
   describe "#repo=" do
     it "keeps an owner/name value" do
       expect(build_check(repo: "rails/rails").repo).to eq("rails/rails")
@@ -54,7 +55,7 @@ RSpec.shared_examples("a GitHub repo check") do
     it "does not look up the repo again when other fields change" do
       record = create_check
       check = described_class.find(record.id)
-      expect(check.integration).not_to receive(:repo_exists?)
+      expect(check.integration).not_to receive(lookup)
 
       check.update!(name: "Renamed")
     end

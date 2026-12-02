@@ -18,4 +18,13 @@ FactoryBot.define do
     integration { association(:github_integration) }
     repo { "rails/rails" }
   end
+
+  factory(
+    :github_repo_dependabot_alerts_check,
+    class: "Check::Github::RepoHasDependabotAlerts",
+    parent: :check,
+  ) do
+    integration { association(:github_integration) }
+    repo { "rails/rails" }
+  end
 end

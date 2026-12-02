@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 Rails.application.configure do
+  config.x.github.app_slug = ENV.fetch("GITHUB_APP_SLUG")
   config.x.github.client_id = ENV.fetch("GITHUB_CLIENT_ID")
   config.x.github.client_secret = ENV.fetch("GITHUB_CLIENT_SECRET")
   config.x.trello.developer_public_key =

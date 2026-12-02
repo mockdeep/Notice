@@ -83,6 +83,8 @@ en:
           attributes:
             repo:
               not_found: "wasn't found on GitHub"
+              app_not_installed: "can't be read until the Notice GitHub App is installed on it"
+              alerts_disabled: "has Dependabot alerts turned off, or you don't have access to them"
   views:
     github_check_types:
       index:
@@ -97,6 +99,9 @@ en:
         repo_issues:
           name: "Open issues in a repo"
           about: "Count open issues in a public repository."
+        repo_dependabot_alerts:
+          name: "Dependabot alerts in a repo"
+          about: "Count open Dependabot alerts in a repository."
     trello_check_types:
       index:
         title: "New Trello check"
@@ -114,3 +119,5 @@ en:
       new:
         repo_title: "Pick a repository"
         repo_hint: "owner/name or a GitHub URL"
+        install_app: "Install the Notice app on GitHub"
+        install_app_then: "and give it this repository, then click Next again."

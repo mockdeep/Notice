@@ -21,7 +21,6 @@ module Check::Github::RepoCheck
     # Accepts "owner/name" or a GitHub URL such as
     # "https://github.com/owner/name/pulls".
     def repo=(value)
-      @repo_found = nil
       super(normalize_repo(value))
     end
   end
@@ -60,13 +59,22 @@ module Check::Github::RepoCheck
       errors.add(:repo, :blank)
     elsif !repo.match?(REPO_FORMAT)
       errors.add(:repo, :invalid)
-    elsif !repo_found?
-      errors.add(:repo, :not_found)
+    elsif (error = repo_lookup_error)
+      errors.add(:repo, error)
     end
   end
 
-  def repo_found?
-    @repo_found = integration.repo_exists?(repo:) if @repo_found.nil?
-    @repo_found
+  # Kept per repo, so the steps and validation only ask GitHub once.
+  def repo_lookup_error
+    @repo_lookup_errors ||= {}
+    return @repo_lookup_errors[repo] if @repo_lookup_errors.key?(repo)
+
+    @repo_lookup_errors[repo] = look_up_repo
+  end
+
+  # Returns an error key, or nil when the repo is usable. Checks that need
+  # more than the repo existing override this.
+  def look_up_repo
+    :not_found unless integration.repo_exists?(repo:)
   end
 end
