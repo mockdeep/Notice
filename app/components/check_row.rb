@@ -1,10 +1,12 @@
 # frozen_string_literal: true
 
-# A check that's on target, shown as a row in the "On target" list.
+# A check that's on target, shown as a row in the "On target" or "Up next"
+# list. Up next rows pass the day the check will become active.
 class Components::CheckRow < Components::Base
-  def initialize(check:)
+  def initialize(check:, active_on: nil)
     super()
     @check = check
+    @active_on = active_on
   end
 
   def view_template
@@ -12,6 +14,7 @@ class Components::CheckRow < Components::Base
       status_icon
       name_and_source
       count
+      active_label if @active_on
       goal unless @check.target.goal_reached?
       CheckActions(check: @check)
     end
@@ -45,6 +48,21 @@ class Components::CheckRow < Components::Base
         plain(" of #{@check.target_value}")
       end
     end
+  end
+
+  def active_label
+    span(class: "check-row-due") do
+      Icon("fas", "clock", aria: { hidden: true })
+      plain("Active #{day_name}")
+    end
+  end
+
+  def day_name
+    today = Time.zone.today
+    return "today" if @active_on == today
+    return "tomorrow" if @active_on == today + 1
+
+    @active_on.strftime("%a")
   end
 
   # Shown while the target is still dropping toward its goal target, with a

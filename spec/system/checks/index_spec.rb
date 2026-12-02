@@ -28,6 +28,29 @@ RSpec.describe "checks/index", :js do
     expect(page).to have_inactive_check(check.name).and have_no_active_checks
   end
 
+  it "displays checks that will become active soon in up next section" do
+    check = create(:check, value: 5, target_value: 5, target_delta: 1)
+    sign_in(default_user)
+
+    expect(page).to have_up_next_check(check.name).and have_no_inactive_checks
+  end
+
+  it "keeps checks that won't become active this week in inactive section" do
+    check = create(:check, value: 5, target_value: 20, target_delta: 1)
+    sign_in(default_user)
+
+    expect(page).to have_inactive_check(check.name)
+  end
+
+  it "shows the day a check will become active" do
+    create(:check, value: 5, target_value: 5, target_delta: 1)
+    create(:check, value: 5, target_value: 8, target_delta: 1)
+    sign_in(default_user)
+
+    expect(page).to have_text("Active tomorrow")
+      .and have_text("Active #{(Time.zone.today + 4).strftime("%a")}")
+  end
+
   it "shows why a check couldn't be refreshed" do
     create(:check, refresh_error: "Couldn't find this in Trello.")
     sign_in(default_user)
@@ -71,7 +94,7 @@ RSpec.describe "checks/index", :js do
     click_on("Lower target for #{checks.second.name}")
 
     expect(page).to have_active_check(checks.second.name)
-      .and have_inactive_check(checks.first.name)
+      .and have_up_next_check(checks.first.name)
   end
 
   it "allows lowering all targets when no active checks" do

@@ -2,7 +2,10 @@
 
 class Views::Checks::Index < Views::Base
   def initialize(checks:, unreached_goal_targets:)
-    active_checks, @on_target_checks = checks.partition(&:active?)
+    active_checks, inactive_checks = checks.partition(&:active?)
+    @active_dates = Check.up_next(inactive_checks)
+    @up_next_checks = @active_dates.keys
+    @on_target_checks = inactive_checks - @up_next_checks
     @attention_checks = by_priority(active_checks)
     @unreached_goal_targets = unreached_goal_targets
     @show_groups = checks.map(&:group_id).uniq.many?
@@ -20,7 +23,8 @@ class Views::Checks::Index < Views::Base
 
     @disconnected.each { ReconnectBanner(integration: it) }
     attention_section
-    on_target_section if @on_target_checks.any?
+    rows_section("up-next", "Up next", @up_next_checks)
+    rows_section("on-target", "On target", @on_target_checks)
   end
 
   private
@@ -46,12 +50,18 @@ class Views::Checks::Index < Views::Base
     end
   end
 
-  def on_target_section
-    section(class: "checks-on-target", aria: { labelledby: "on-target" }) do
-      section_heading("on-target", "On target", @on_target_checks.count)
+  # A section listing checks as rows. Left out when there are none. Rows for
+  # checks that will become active soon show the day they will.
+  def rows_section(id, title, checks)
+    return if checks.empty?
 
-      by_group(@on_target_checks) do |checks|
-        ul(class: "check-rows") { checks.each { CheckRow(check: it) } }
+    section(class: "checks-#{id}", aria: { labelledby: id }) do
+      section_heading(id, title, checks.count)
+
+      by_group(checks) do |grouped|
+        ul(class: "check-rows") do
+          grouped.each { CheckRow(check: it, active_on: @active_dates[it]) }
+        end
       end
     end
   end

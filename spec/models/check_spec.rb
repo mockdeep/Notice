@@ -105,6 +105,43 @@ RSpec.describe Check do
     end
   end
 
+  describe ".up_next" do
+    it "maps checks becoming active this week to their dates, soonest first" do
+      later = create(:check, value: 5, target_value: 8, target_delta: 1)
+      create(:check, value: 5, target_value: 20, target_delta: 1)
+      soon = create(:check, value: 5, target_value: 5, target_delta: 1)
+
+      expect(described_class.up_next(described_class.all))
+        .to eq(soon => 1.day.from_now.to_date, later => 4.days.from_now.to_date)
+    end
+  end
+
+  describe "#next_active_date" do
+    it "returns the first day the target drops below the latest count" do
+      check = create(:check, value: 5, target_value: 8, target_delta: 1)
+
+      expect(check.next_active_date).to eq(Time.zone.today + 4)
+    end
+
+    it "returns nil when that's more than 6 days away" do
+      check = create(:check, value: 5, target_value: 12, target_delta: 1)
+
+      expect(check.next_active_date).to be_nil
+    end
+
+    it "returns nil when the target isn't dropping" do
+      check = create(:check, value: 5, target_value: 5, target_delta: 0)
+
+      expect(check.next_active_date).to be_nil
+    end
+
+    it "returns nil when the check hasn't been counted" do
+      check = create(:check, target_value: 5, target_delta: 1)
+
+      expect(check.next_active_date).to be_nil
+    end
+  end
+
   describe "#refresh=" do
     it "calls #refresh when given the string 'true'" do
       check = create(:check)

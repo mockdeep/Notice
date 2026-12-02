@@ -18,6 +18,10 @@ module Matchers
     Matchers::HaveInactiveCheck.new(expected_name)
   end
 
+  def have_up_next_check(expected_name)
+    Matchers::HaveUpNextCheck.new(expected_name)
+  end
+
   def have_no_checks
     Matchers::HaveNoChecks.new
   end
