@@ -47,6 +47,24 @@ RSpec.describe "checks/edit", :js do
       .to deactivate_check(check.name).in(page)
   end
 
+  it "shows the current count" do
+    check = create(:check, value: 12)
+    sign_in(default_user)
+
+    visit(edit_check_path(check))
+
+    expect(page).to have_text("Current count: 12")
+  end
+
+  it "says when a check has not been counted yet" do
+    check = create(:check)
+    sign_in(default_user)
+
+    visit(edit_check_path(check))
+
+    expect(page).to have_text("Not counted yet")
+  end
+
   it "allows moving a check to another group" do
     check = create(:check)
     create(:group, name: "notice")

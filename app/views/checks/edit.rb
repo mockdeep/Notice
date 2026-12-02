@@ -50,11 +50,23 @@ class Views::Checks::Edit < Views::Base
   end
 
   def target_fields(form)
+    current_count
     target_field(form, :value, "Target")
     target_field(form, :delta, "Delta")
     target_field(form, :delta_interval_days, "Delta interval (days)")
     target_field(form, :goal_value, "Goal target")
     floats_field(form)
+  end
+
+  def current_count
+    div(class: "field") do
+      if @check.last_value.nil?
+        plain("Not counted yet")
+      else
+        plain("Current count: ")
+        strong { @check.last_value.to_s }
+      end
+    end
   end
 
   def target_field(form, name, label)
