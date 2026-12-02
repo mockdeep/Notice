@@ -12,7 +12,9 @@ PostgreSQL.
 
 Set these environment variables:
 
-* `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`
+* `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`, from a GitHub App with
+  user token expiry on, read-only "Dependabot alerts" permission, and a
+  callback URL of `<host>/github_integrations/create`
 * `NOTICE_TRELLO_DEVELOPER_PUBLIC_KEY`
 
 Then install dependencies and set up the database:

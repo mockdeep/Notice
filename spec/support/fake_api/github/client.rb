@@ -16,7 +16,19 @@ class FakeApi::Github::Client
   end
 
   def self.exchange_code(**)
-    "some-auth-token"
+    {
+      access_token: "some-auth-token",
+      refresh_token: "some-refresh-token",
+      expires_in: 8.hours.to_i,
+    }
+  end
+
+  def self.refresh_tokens(**)
+    {
+      access_token: "new-auth-token",
+      refresh_token: "new-refresh-token",
+      expires_in: 8.hours.to_i,
+    }
   end
 
   def initialize(access_token:)

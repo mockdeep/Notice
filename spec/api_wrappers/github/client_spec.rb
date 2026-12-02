@@ -28,13 +28,17 @@ RSpec.describe Github::Client do
     end
   end
 
+  def token_body
+    { access_token: "tok", refresh_token: "ref", expires_in: 28_800 }
+  end
+
   describe ".exchange_code" do
-    it "returns the access token" do
+    it "returns the tokens" do
       stub_request(:post, token_url)
         .with(body: { client_id:, client_secret:, code: "c1" })
-        .to_return(body: { access_token: "tok" }.to_json)
+        .to_return(body: token_body.merge(scope: "").to_json)
 
-      expect(described_class.exchange_code(code: "c1")).to eq("tok")
+      expect(described_class.exchange_code(code: "c1")).to eq(token_body)
     end
 
     it "raises Github::ApiError when GitHub returns an error" do
@@ -43,6 +47,37 @@ RSpec.describe Github::Client do
 
       expect { described_class.exchange_code(code: "c1") }
         .to raise_error(Github::ApiError, /bad_verification_code/)
+    end
+  end
+
+  describe ".refresh_tokens" do
+    def refresh_form
+      { client_id:, client_secret:, grant_type: "refresh_token" }
+    end
+
+    it "returns new tokens" do
+      stub_request(:post, token_url)
+        .with(body: { **refresh_form, refresh_token: "old" })
+        .to_return(body: token_body.to_json)
+
+      result = described_class.refresh_tokens(refresh_token: "old")
+      expect(result).to eq(token_body)
+    end
+
+    it "raises Github::UnauthorizedError when the refresh token is bad" do
+      stub_request(:post, token_url)
+        .to_return(body: { error: "bad_refresh_token" }.to_json)
+
+      expect { described_class.refresh_tokens(refresh_token: "old") }
+        .to raise_error(Github::UnauthorizedError, /bad_refresh_token/)
+    end
+
+    it "raises Github::ApiError on other errors" do
+      stub_request(:post, token_url)
+        .to_return(body: { error: "incorrect_client_credentials" }.to_json)
+
+      expect { described_class.refresh_tokens(refresh_token: "old") }
+        .to raise_error(Github::ApiError, /incorrect_client_credentials/)
     end
   end
 
