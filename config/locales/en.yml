@@ -70,6 +70,9 @@ en:
       last_group: "You need at least one group, so this one can't be deleted"
   integrations:
     reconnected: "%{service} reconnected. Your checks will refresh shortly."
+  missing_checks:
+    create:
+      success: "Added %{name}"
   sessions:
     create:
       error: "Invalid email or password"
@@ -129,6 +132,8 @@ en:
         subtitle: "GitHub repo checks your groups don't have yet."
         all_clear_title: "Nothing missing."
         all_clear: "Every repo in your groups has every type of repo check."
+        add: "Add"
+        add_label: "Add %{type} for %{repo}"
         types:
           repo_has_open_issues: "Open issues"
           repo_has_open_pull_requests: "Open PRs"

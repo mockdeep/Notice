@@ -19,6 +19,19 @@ module Check::Github::RepoCheck
     ]
   end
 
+  # The check type the given key names, as `type_key` gives it. Nil when
+  # no type has that key.
+  def self.check_class_for(type_key)
+    check_classes.find { it.type_key == type_key }
+  end
+
+  class_methods do
+    # Names the check type in params and translations.
+    def type_key
+      name.demodulize.underscore
+    end
+  end
+
   included do
     store_accessor :data, :repo
     # Only look the repo up when it's set, so refreshes don't call GitHub
