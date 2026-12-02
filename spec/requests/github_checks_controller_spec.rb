@@ -58,8 +58,15 @@ RSpec.describe GithubChecksController do
       expect(response.body).to include("/github/apps/notice/installations/new")
     end
 
+    it "suggests installing the app when the repo is not found" do
+      get_new(check: { repo: "rails/nope" })
+
+      expect(response.body).to include("If it&#39;s a private repo,")
+        .and include("/github/apps/notice/installations/new")
+    end
+
     it "does not link to the app install page for other errors" do
-      check = { repo: "rails/nope" }
+      check = { repo: "rails/no-alerts" }
       get_new(check_type: "repo_dependabot_alerts", check:)
 
       expect(response.body).not_to include("installations/new")

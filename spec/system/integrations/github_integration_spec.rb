@@ -122,5 +122,6 @@ RSpec.describe "GitHub integration", :js do
     input_repo("rails/nope")
 
     expect(page).to have_text("Repository wasn't found on GitHub")
+    expect(page).to have_link("install the Notice app on GitHub")
   end
 end
