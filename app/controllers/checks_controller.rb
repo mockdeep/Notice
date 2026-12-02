@@ -65,7 +65,7 @@ class ChecksController < ApplicationController
   private
 
   def target_attributes
-    [:value, :id, :delta, :delta_interval_days, :goal_value]
+    [:value, :id, :delta, :delta_interval_days, :goal_value, :floats]
   end
 
   def check_params

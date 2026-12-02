@@ -12,6 +12,15 @@ RSpec.describe Check::Refresh do
     expect(check.last_value).to eq(21)
   end
 
+  it "floats the target with the new count" do
+    check = create(:check, value: 5, target_value: 5, target_floats: true)
+    Test::Check.next_values << 8
+
+    described_class.call(check)
+
+    expect(check.target.reload.value).to eq(8)
+  end
+
   it "refreshes its target" do
     check = create(:check)
     Test::Check.next_values << 21

@@ -7,6 +7,9 @@ class Views::Checks::Edit < Views::Base
            "the goal target. Use 0 to keep it fixed.",
     delta_interval_days: "How many days to wait between each drop.",
     goal_value: "The target won't drop below this.",
+    floats: "When the count goes up, the target goes up too, so new items " \
+            "don't put the check behind. Any room below the target is " \
+            "used up first.",
   }.freeze
   def initialize(check:)
     @check = check
@@ -51,15 +54,32 @@ class Views::Checks::Edit < Views::Base
     target_field(form, :delta, "Delta")
     target_field(form, :delta_interval_days, "Delta interval (days)")
     target_field(form, :goal_value, "Goal target")
+    floats_field(form)
   end
 
   def target_field(form, name, label)
-    hint_id = "#{form.field_id(name)}_hint"
+    hint_id = hint_id(form, name)
 
     field(form, name, label) do
       form.number_field(name, required: true, aria: { describedby: hint_id })
       p(id: hint_id, class: "field-hint") { TARGET_HINTS[name] }
     end
+  end
+
+  def floats_field(form)
+    hint_id = hint_id(form, :floats)
+
+    div(class: "field field-checkbox") do
+      form.label(:floats) do
+        form.check_box(:floats, aria: { describedby: hint_id })
+        plain(" Float with new items")
+      end
+      p(id: hint_id, class: "field-hint") { TARGET_HINTS[:floats] }
+    end
+  end
+
+  def hint_id(form, name)
+    "#{form.field_id(name)}_hint"
   end
 
   def field(form, name, label = nil)

@@ -5,12 +5,15 @@ FactoryBot.define do
     transient do
       value { nil }
       target_delta { 0 }
+      target_floats { false }
       target_value { 0 }
     end
 
     integration { default_integration }
     sequence(:name, 100) { |n| "Test Check #{n}" }
-    target_attributes { { value: target_value, delta: target_delta } }
+    target_attributes do
+      { value: target_value, delta: target_delta, floats: target_floats }
+    end
     user { integration.user }
     group { user.groups.first }
 

@@ -30,6 +30,16 @@ class Target < ApplicationRecord
     value == goal_value
   end
 
+  # When the target floats, raises it by however much the count went up,
+  # but not above the new count, so any room below the target is used up
+  # first. Never lowers the target.
+  def float(from:, to:)
+    return unless floats? && from && to > from
+
+    raised = [value + to - from, to].min
+    self.value = raised if raised > value
+  end
+
   # The target's value on the given day, if it keeps dropping on schedule.
   # A drop that's overdue counts as happening today.
   def value_on(date)

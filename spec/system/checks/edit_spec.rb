@@ -21,6 +21,17 @@ RSpec.describe "checks/edit", :js do
     click_on("Save changes")
   end
 
+  def float_check(check)
+    visit(edit_check_path(check))
+    page.check("Float with new items")
+    click_on("Save changes")
+  end
+
+  def refresh_check(check)
+    find_check(check).refresh_icon.click
+    page
+  end
+
   def expect_check_to_activate(check)
     yield
 
@@ -73,6 +84,16 @@ RSpec.describe "checks/edit", :js do
     update_check(check, Target: 5, Delta: 1, "Goal target": 4)
 
     expect_check_to_activate(check) { travel(1.day) }
+  end
+
+  it "allows letting the target float with new items" do
+    check = create(:check, value: 5, target_value: 5)
+    sign_in(default_user)
+
+    float_check(check)
+    Test::Check.next_values << 8
+
+    expect(refresh_check(check)).to have_text("8 of 8")
   end
 
   it "allows setting how often a moving target drops" do

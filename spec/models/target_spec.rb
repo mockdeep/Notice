@@ -14,6 +14,42 @@ RSpec.describe Target do
     end
   end
 
+  describe "#float" do
+    def float(value:, from:, to:, floats: true)
+      target = described_class.new(value:, floats:)
+      target.float(from:, to:)
+      target.value
+    end
+
+    it "raises the target by the increase when behind" do
+      expect(float(value: 10, from: 12, to: 15)).to eq(13)
+    end
+
+    it "raises the target by the increase when even" do
+      expect(float(value: 10, from: 10, to: 15)).to eq(15)
+    end
+
+    it "uses up any room below the target first" do
+      expect(float(value: 10, from: 7, to: 12)).to eq(12)
+    end
+
+    it "doesn't change the target when the increase fits below it" do
+      expect(float(value: 10, from: 5, to: 8)).to eq(10)
+    end
+
+    it "doesn't change the target when the count drops" do
+      expect(float(value: 10, from: 12, to: 9)).to eq(10)
+    end
+
+    it "doesn't change the target when there was no count before" do
+      expect(float(value: 10, from: nil, to: 15)).to eq(10)
+    end
+
+    it "doesn't change the target when floating is off" do
+      expect(float(value: 10, from: 10, to: 15, floats: false)).to eq(10)
+    end
+  end
+
   describe "#value_on" do
     def build_target(**attributes)
       described_class.new(

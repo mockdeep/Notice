@@ -25,6 +25,15 @@ RSpec.describe CheckCountsController do
           .to change { check.reload.last_value }.from(nil).to(5)
       end
 
+      it "floats the target with the new count" do
+        check = create(:check, value: 5, target_value: 5, target_floats: true)
+        login_as(default_user)
+        params = { count: { value: 8 } }
+
+        expect { post(check_counts_path(check), params:) }
+          .to change { check.target.reload.value }.from(5).to(8)
+      end
+
       it "flashes a success message" do
         check = create(:check)
         login_as(default_user)
