@@ -33,6 +33,32 @@ RSpec.describe MissingChecksController do
         .and have_text("Dependabot alerts").and have_no_text("Open issues")
     end
 
+    it "lists RuboCop todos for a repo with the todo file" do
+      login_as(create(:github_repo_issues_check, repo: "rails/rails").user)
+
+      get(missing_checks_path)
+
+      expect(rendered).to have_text("RuboCop todos")
+    end
+
+    it "leaves out RuboCop todos for a repo without the todo file" do
+      login_as(create(:github_repo_issues_check, repo: "rails/no-files").user)
+
+      get(missing_checks_path)
+
+      expect(rendered).to have_no_text("RuboCop todos")
+    end
+
+    it "says when it couldn't check GitHub for a row" do
+      repo = "rails/file-errors"
+      login_as(create(:github_repo_issues_check, repo:).user)
+
+      get(missing_checks_path)
+
+      error = /RuboCop todos.*Couldn't check GitHub/
+      expect(rendered).to have_css(".missing-check-row", text: error)
+    end
+
     it "says so when nothing is missing" do
       login_as(create(:user))
 

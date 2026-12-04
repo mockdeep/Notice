@@ -10,6 +10,8 @@ class FakeApi::Github::Client
   REPO_WITHOUT_FILES = "rails/no-files"
   # A repo whose files are all empty.
   REPO_WITH_EMPTY_FILES = "rails/empty-files"
+  # A repo GitHub gives an error for when asked for files.
+  REPO_WITH_FILE_ERRORS = "rails/file-errors"
   RUBOCOP_TODO = <<~YAML
     # Old note: # Offense count: 9
     # Offense count: 2
@@ -83,6 +85,7 @@ class FakeApi::Github::Client
       raise Github::AppNotInstalledError, "can't read files in #{repo}"
     end
     return "" if repo == REPO_WITH_EMPTY_FILES
+    raise Github::ApiError, "GitHub is down" if repo == REPO_WITH_FILE_ERRORS
     if KNOWN_REPOS.include?(repo) && path == ".rubocop_todo.yml"
       return RUBOCOP_TODO
     end
@@ -92,6 +95,7 @@ class FakeApi::Github::Client
 
   def repo_exists?(repo:)
     KNOWN_REPOS.include?(repo) ||
-      [REPO_WITHOUT_FILES, REPO_WITH_EMPTY_FILES].include?(repo)
+      [REPO_WITHOUT_FILES, REPO_WITH_EMPTY_FILES, REPO_WITH_FILE_ERRORS]
+        .include?(repo)
   end
 end

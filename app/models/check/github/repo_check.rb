@@ -16,6 +16,7 @@ module Check::Github::RepoCheck
       Check::Github::RepoHasOpenIssues,
       Check::Github::RepoHasOpenPullRequests,
       Check::Github::RepoHasDependabotAlerts,
+      Check::Github::RepoHasRubocopTodos,
     ]
   end
 
@@ -29,6 +30,14 @@ module Check::Github::RepoCheck
     # Names the check type in params and translations.
     def type_key
       name.demodulize.underscore
+    end
+
+    # Whether to suggest this type for the repo on the missing checks
+    # page, or nil when GitHub gave an error. Types that only fit some
+    # repos override this.
+    # Takes `repo:` and `integration:`.
+    def suggest_for?(**)
+      true
     end
   end
 

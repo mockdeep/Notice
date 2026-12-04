@@ -71,6 +71,42 @@ RSpec.describe Integration::Github do
     end
   end
 
+  describe "#file_exists?" do
+    def file_exists?(integration, repo)
+      integration.file_exists?(repo:, path: ".rubocop_todo.yml")
+    end
+
+    it "is true when GitHub has the file" do
+      fake_implementation do
+        expect(file_exists?(create(:github_integration), "rails/rails"))
+          .to be(true)
+      end
+    end
+
+    it "is false when the file is missing" do
+      fake_implementation do
+        expect(file_exists?(create(:github_integration), "rails/no-files"))
+          .to be(false)
+      end
+    end
+
+    it "is nil when GitHub gives an error" do
+      fake_implementation do
+        expect(file_exists?(create(:github_integration), "rails/file-errors"))
+          .to be_nil
+      end
+    end
+
+    it "only asks GitHub once for the same file" do
+      fake_implementation do
+        integration = create(:github_integration)
+        expect(integration).to receive(:file_contents).once.and_return("")
+
+        ["rails/rails", "Rails/Rails"].each { file_exists?(integration, it) }
+      end
+    end
+  end
+
   describe "#login_broken?" do
     it "is always true, since GitHub only sends 401 for a bad token" do
       expect(described_class.new.login_broken?).to be(true)
