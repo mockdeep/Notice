@@ -20,7 +20,9 @@ class MissingChecksController < ApplicationController
   private
 
   def groups
-    current_user.groups.preload(:checks).order(:name)
+    # Loading integrations with the checks shares one record per
+    # integration, so each file is only looked up once.
+    current_user.groups.preload(checks: :integration).order(:name)
   end
 
   def group

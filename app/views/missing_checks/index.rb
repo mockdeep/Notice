@@ -25,22 +25,32 @@ class Views::MissingChecks::Index < Views::Base
     section(class: "missing-checks-group") do
       group_heading(group)
       ul(class: "missing-check-rows") do
-        missing.each do |repo, check_classes|
-          check_classes.each { missing_check_row(group, repo, it) }
-        end
+        missing.each { missing_check_row(group, it) }
       end
     end
   end
 
-  def missing_check_row(group, repo, check_class)
+  def missing_check_row(group, missing)
+    repo = missing.repo
+    check_class = missing.check_class
     type_name = translate(check_class.type_key, :types)
 
     li(class: "missing-check-row") do
       span(class: "missing-check-row-repo") { repo }
       span(class: "missing-check-row-type") { type_name }
-      add_button(group, repo, check_class, type_name)
-      row_errors(group, repo, check_class)
+      row_action(group, missing, type_name)
     end
+  end
+
+  # Rows GitHub couldn't be checked for can't be added, so they only say
+  # why.
+  def row_action(group, missing, type_name)
+    repo = missing.repo
+    check_class = missing.check_class
+    return row_error(translate(:unchecked)) if missing.unchecked?
+
+    add_button(group, repo, check_class, type_name)
+    row_errors(group, repo, check_class)
   end
 
   def add_button(group, repo, check_class, type_name)
@@ -73,9 +83,13 @@ class Views::MissingChecks::Index < Views::Base
     failed_check = find_failed_check(group, repo, check_class)
     return unless failed_check
 
+    row_error(failed_check.errors.full_messages.to_sentence)
+  end
+
+  def row_error(message)
     span(class: "missing-check-row-error check-error") do
       Icon("fas", "triangle-exclamation", aria: { hidden: true })
-      plain(failed_check.errors.full_messages.to_sentence)
+      plain(message)
     end
   end
 

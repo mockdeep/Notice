@@ -8,6 +8,11 @@ class Check::Github::RepoHasRubocopTodos < Check
   TODO_PATH = ".rubocop_todo.yml"
   OFFENSE_COUNT = /^# Offense count: (\d+)$/
 
+  # Only repos that have the file. Nil when GitHub gave an error.
+  def self.suggest_for?(repo:, integration:)
+    integration.file_exists?(repo:, path: TODO_PATH)
+  end
+
   def default_name
     "#{repo} RuboCop todos"
   end

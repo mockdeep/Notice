@@ -46,11 +46,30 @@ class Integration::Github < Integration
     self.class.client_class.install_url
   end
 
+  # Kept per repo and path, so a page that asks about the same file more
+  # than once only calls GitHub once. Nil when GitHub gives an error.
+  def file_exists?(repo:, path:)
+    @files_exist ||= {}
+    key = [repo.downcase, path]
+    return @files_exist[key] if @files_exist.key?(key)
+
+    @files_exist[key] = file_found?(repo:, path:)
+  end
+
   def code=(code)
     store_tokens(self.class.client_class.exchange_code(code:))
   end
 
   private
+
+  def file_found?(repo:, path:)
+    file_contents(repo:, path:)
+    true
+  rescue ::Github::NotFoundError
+    false
+  rescue ::Github::ApiError
+    nil
+  end
 
   def client
     renew_access_token if access_token_expiring?

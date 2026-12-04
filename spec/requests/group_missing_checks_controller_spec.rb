@@ -23,7 +23,7 @@ RSpec.describe GroupMissingChecksController do
     it "adds every check the group is missing" do
       check = create(:github_repo_issues_check)
 
-      expect { post_create(check) }.to change(check.group.checks, :count).by(2)
+      expect { post_create(check) }.to change(check.group.checks, :count).by(3)
     end
 
     it "goes back to the missing checks page" do
@@ -35,14 +35,14 @@ RSpec.describe GroupMissingChecksController do
     it "says how many checks it added" do
       post_create(create(:github_repo_issues_check))
 
-      expect(flash[:success]).to eq("Added 2 checks")
+      expect(flash[:success]).to eq("Added 3 checks")
     end
 
     it "adds what it can when some checks can't be added" do
       name = "rails/rails pull requests"
       check = create(:github_repo_issues_check, name:)
 
-      expect { post_create(check) }.to change(check.group.checks, :count).by(1)
+      expect { post_create(check) }.to change(check.group.checks, :count).by(2)
     end
 
     it "shows why on the rows of checks it couldn't add" do
@@ -51,6 +51,13 @@ RSpec.describe GroupMissingChecksController do
 
       error = /Open PRs.*Name has already been taken/
       expect(rendered).to have_css(".missing-check-row", text: error)
+    end
+
+    it "skips checks it couldn't check GitHub for" do
+      check = create(:github_repo_issues_check, repo: "rails/file-errors")
+
+      expect { post_create(check) }
+        .not_to change(Check::Github::RepoHasRubocopTodos, :count)
     end
 
     it "does not add checks to another user's group" do

@@ -20,15 +20,17 @@ class GroupMissingChecksController < ApplicationController
   private
 
   def add_all
-    group.missing_repo_checks.flat_map do |repo, check_classes|
-      check_classes.map do |check_class|
-        Check::AddMissing.call(group:, repo:, check_class:)
-      end
+    group.missing_repo_checks.reject(&:unchecked?).map do |missing|
+      Check::AddMissing.call(
+        group:,
+        repo: missing.repo,
+        check_class: missing.check_class,
+      )
     end
   end
 
   def failed_view(failed_checks)
-    groups = current_user.groups.preload(:checks).order(:name)
+    groups = current_user.groups.preload(checks: :integration).order(:name)
     Views::MissingChecks::Index.new(groups:, failed_checks:)
   end
 

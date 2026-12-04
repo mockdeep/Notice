@@ -150,3 +150,5 @@ en:
           repo_has_open_issues: "Open issues"
           repo_has_open_pull_requests: "Open PRs"
           repo_has_dependabot_alerts: "Dependabot alerts"
+          repo_has_rubocop_todos: "RuboCop todos"
+        unchecked: "Couldn't check GitHub to see if this fits the repo. Try reloading."
