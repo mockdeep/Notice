@@ -37,10 +37,25 @@ class FakeApi::Github::Client
       },
     ];
   TS
+  STYLELINT_TODO = <<~YAML
+    overrides:
+
+      # Old note: # Offense count: 9
+      # Offense count: 6
+      - rules: { 'selector-class-pattern': null }
+        files:
+        - app/assets/stylesheets/application.css
+
+      # Offense count: 2
+      - rules: { 'color-named': null }
+        files:
+        - app/assets/stylesheets/application.css
+  YAML
   # Files in the known repos.
   FILES = {
     ".rubocop_todo.yml" => RUBOCOP_TODO,
     ".eslint_todo.ts" => ESLINT_TODO,
+    ".stylelint_todo.yml" => STYLELINT_TODO,
   }.freeze
   # Repos where Dependabot alerts can't be read, and why.
   ALERT_ERRORS = {

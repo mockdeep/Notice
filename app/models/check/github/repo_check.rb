@@ -18,6 +18,7 @@ module Check::Github::RepoCheck
       Check::Github::RepoHasDependabotAlerts,
       Check::Github::RepoHasRubocopTodos,
       Check::Github::RepoHasEslintTodos,
+      Check::Github::RepoHasStylelintTodos,
     ]
   end
 
