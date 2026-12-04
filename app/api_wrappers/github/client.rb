@@ -3,12 +3,6 @@
 class Github::Client
   WEB_ENDPOINT = "https://github.com"
   API_ENDPOINT = "https://api.github.com"
-  # GitHub answers 403 with these messages when we can't read a repo's
-  # Dependabot alerts.
-  DEPENDABOT_ERRORS = {
-    "Resource not accessible by integration" => Github::AppNotInstalledError,
-    "Dependabot alerts are disabled" => Github::AlertsDisabledError,
-  }.freeze
 
   attr_accessor :access_token
 
@@ -73,8 +67,15 @@ class Github::Client
     params = { state: "open", per_page: 100 }.to_query
     url = "#{API_ENDPOINT}/repos/#{repo}/dependabot/alerts?#{params}"
     Github::Request.get_all_pages(url, headers: api_headers).size
-  rescue Github::ForbiddenError => e
-    raise_for_dependabot_error(e)
+  end
+
+  # The raw media type returns the file itself, and works for files too
+  # big for the usual JSON response. GitHub answers 404 both when the file
+  # is missing and when we can't see the repo.
+  def file_contents(repo:, path:)
+    url = "#{API_ENDPOINT}/repos/#{repo}/contents/#{path}"
+    headers = api_headers.merge(accept: "application/vnd.github.raw+json")
+    Github::Request.get_text(url, headers:)
   end
 
   def repo_exists?(repo:)
@@ -106,15 +107,6 @@ class Github::Client
   private_class_method :raise_for_token_error
 
   private
-
-  # Other 403s, like rate limits, are left as they are.
-  def raise_for_dependabot_error(error)
-    _, error_class =
-      DEPENDABOT_ERRORS.find { |text, _| error.message.include?(text) }
-    raise error if error_class.nil?
-
-    raise error_class, error.message
-  end
 
   # Search answers 422 when a repo in the query doesn't exist (or we can't
   # see it), rather than 404.

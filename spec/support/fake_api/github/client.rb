@@ -6,6 +6,20 @@ class FakeApi::Github::Client
   attr_accessor :access_token
 
   KNOWN_REPOS = ["rails/rails"].freeze
+  # A repo that exists but has none of the files checks look for.
+  REPO_WITHOUT_FILES = "rails/no-files"
+  # A repo whose files are all empty.
+  REPO_WITH_EMPTY_FILES = "rails/empty-files"
+  RUBOCOP_TODO = <<~YAML
+    # Old note: # Offense count: 9
+    # Offense count: 2
+    Style/Documentation:
+      Enabled: false
+
+    # Offense count: 3
+    Metrics/MethodLength:
+      Max: 20
+  YAML
   # Repos where Dependabot alerts can't be read, and why.
   ALERT_ERRORS = {
     "rails/no-app" => Github::AppNotInstalledError,
@@ -64,7 +78,20 @@ class FakeApi::Github::Client
     KNOWN_REPOS.include?(repo) ? 3 : 0
   end
 
+  def file_contents(repo:, path:)
+    if repo == "rails/no-app"
+      raise Github::AppNotInstalledError, "can't read files in #{repo}"
+    end
+    return "" if repo == REPO_WITH_EMPTY_FILES
+    if KNOWN_REPOS.include?(repo) && path == ".rubocop_todo.yml"
+      return RUBOCOP_TODO
+    end
+
+    raise Github::NotFoundError, "#{repo}/#{path} not found"
+  end
+
   def repo_exists?(repo:)
-    KNOWN_REPOS.include?(repo)
+    KNOWN_REPOS.include?(repo) ||
+      [REPO_WITHOUT_FILES, REPO_WITH_EMPTY_FILES].include?(repo)
   end
 end

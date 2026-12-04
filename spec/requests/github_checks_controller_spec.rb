@@ -72,6 +72,13 @@ RSpec.describe GithubChecksController do
       expect(response.body).not_to include("installations/new")
     end
 
+    it "says when the repo has no RuboCop todo file" do
+      check = { repo: "rails/no-files" }
+      get_new(check_type: "repo_rubocop_todos", check:)
+
+      expect(response.body).to include("has no .rubocop_todo.yml file")
+    end
+
     it "responds with bad request for an unknown check type" do
       get_new(check_type: "nope")
 
@@ -93,6 +100,11 @@ RSpec.describe GithubChecksController do
     it "creates a repo Dependabot alerts check" do
       expect { post_create(check_type: "repo_dependabot_alerts") }
         .to change(Check::Github::RepoHasDependabotAlerts, :count).by(1)
+    end
+
+    it "creates a repo RuboCop todos check" do
+      expect { post_create(check_type: "repo_rubocop_todos") }
+        .to change(Check::Github::RepoHasRubocopTodos, :count).by(1)
     end
 
     it "redirects to the checks list" do
