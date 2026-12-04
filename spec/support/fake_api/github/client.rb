@@ -22,6 +22,26 @@ class FakeApi::Github::Client
     Metrics/MethodLength:
       Max: 20
   YAML
+  ESLINT_TODO = <<~TS
+    const config: Linter.Config[] = [
+      // Old note: // Offense count: 9
+      // Offense count: 4
+      {
+        files: ["app/javascript/application.ts"],
+        rules: { "@stylistic/semi": "off" },
+      },
+      // Offense count: 7
+      {
+        files: ["spec/javascript/setup.ts"],
+        rules: { "@stylistic/max-len": "off" },
+      },
+    ];
+  TS
+  # Files in the known repos.
+  FILES = {
+    ".rubocop_todo.yml" => RUBOCOP_TODO,
+    ".eslint_todo.ts" => ESLINT_TODO,
+  }.freeze
   # Repos where Dependabot alerts can't be read, and why.
   ALERT_ERRORS = {
     "rails/no-app" => Github::AppNotInstalledError,
@@ -86,9 +106,7 @@ class FakeApi::Github::Client
     end
     return "" if repo == REPO_WITH_EMPTY_FILES
     raise Github::ApiError, "GitHub is down" if repo == REPO_WITH_FILE_ERRORS
-    if KNOWN_REPOS.include?(repo) && path == ".rubocop_todo.yml"
-      return RUBOCOP_TODO
-    end
+    return FILES[path] if KNOWN_REPOS.include?(repo) && FILES.key?(path)
 
     raise Github::NotFoundError, "#{repo}/#{path} not found"
   end

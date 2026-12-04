@@ -17,6 +17,7 @@ module Check::Github::RepoCheck
       Check::Github::RepoHasOpenPullRequests,
       Check::Github::RepoHasDependabotAlerts,
       Check::Github::RepoHasRubocopTodos,
+      Check::Github::RepoHasEslintTodos,
     ]
   end
 
@@ -92,7 +93,7 @@ module Check::Github::RepoCheck
     elsif !repo.match?(REPO_FORMAT)
       errors.add(:repo, :invalid)
     elsif (error = repo_lookup_error)
-      errors.add(:repo, error)
+      errors.add(:repo, error, **repo_error_details)
     end
   end
 
@@ -102,6 +103,11 @@ module Check::Github::RepoCheck
     return @repo_lookup_errors[repo] if @repo_lookup_errors.key?(repo)
 
     @repo_lookup_errors[repo] = look_up_repo
+  end
+
+  # Filled into repo error messages, such as a file's path.
+  def repo_error_details
+    {}
   end
 
   # Returns an error key, or nil when the repo is usable. Checks that need

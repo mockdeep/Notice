@@ -115,6 +115,15 @@ RSpec.describe "GitHub integration", :js do
     expect(page).to have_check("Rails todos")
   end
 
+  it "allows a user to add a check for ESLint todos in a repo" do
+    sign_in(default_user)
+    start_github_check("ESLint todos in a repo")
+    input_repo("rails/rails")
+    input_name("Rails ESLint todos")
+
+    expect(page).to have_check("Rails ESLint todos")
+  end
+
   it "pre-fills a name based on the repo" do
     sign_in(default_user)
     start_github_check("Open issues in a repo")

@@ -7,6 +7,7 @@ class GithubChecksController < ApplicationController
     "repo_issues" => Check::Github::RepoHasOpenIssues,
     "repo_dependabot_alerts" => Check::Github::RepoHasDependabotAlerts,
     "repo_rubocop_todos" => Check::Github::RepoHasRubocopTodos,
+    "repo_eslint_todos" => Check::Github::RepoHasEslintTodos,
   }.freeze
 
   def new

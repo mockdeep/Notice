@@ -94,7 +94,7 @@ en:
               not_found: "wasn't found on GitHub"
               app_not_installed: "can't be read until the Notice GitHub App is installed on it"
               alerts_disabled: "has Dependabot alerts turned off, or you don't have access to them"
-              no_rubocop_todo: "has no .rubocop_todo.yml file"
+              no_todo_file: "has no %{path} file"
   views:
     github_check_types:
       index:
@@ -115,6 +115,9 @@ en:
         repo_rubocop_todos:
           name: "RuboCop todos in a repo"
           about: "Count the offenses listed in a repository's .rubocop_todo.yml."
+        repo_eslint_todos:
+          name: "ESLint todos in a repo"
+          about: "Count the offenses listed in a repository's .eslint_todo.ts."
     trello_check_types:
       index:
         title: "New Trello check"
@@ -151,4 +154,5 @@ en:
           repo_has_open_pull_requests: "Open PRs"
           repo_has_dependabot_alerts: "Dependabot alerts"
           repo_has_rubocop_todos: "RuboCop todos"
+          repo_has_eslint_todos: "ESLint todos"
         unchecked: "Couldn't check GitHub to see if this fits the repo. Try reloading."

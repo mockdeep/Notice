@@ -7,6 +7,7 @@ class Views::GithubCheckTypes::Index < Views::Base
     { key: :repo_issues, icon: ["fas", "circle-dot"] },
     { key: :repo_dependabot_alerts, icon: ["fas", "shield-halved"] },
     { key: :repo_rubocop_todos, icon: ["fas", "list-check"] },
+    { key: :repo_eslint_todos, icon: ["fab", "js"] },
   ].freeze
 
   def initialize(integration:)
