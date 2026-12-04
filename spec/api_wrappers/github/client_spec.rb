@@ -217,6 +217,54 @@ RSpec.describe Github::Client do
     end
   end
 
+  describe "#file_contents" do
+    def file_url
+      "https://api.github.com/repos/rails/rails/contents/.rubocop_todo.yml"
+    end
+
+    def contents
+      client.file_contents(repo: "rails/rails", path: ".rubocop_todo.yml")
+    end
+
+    def stub_forbidden(message)
+      stub_request(:get, file_url)
+        .to_return(status: 403, body: { message: }.to_json)
+    end
+
+    def raw_headers
+      {
+        "Accept" => "application/vnd.github.raw+json",
+        "Authorization" => "Bearer blah",
+      }
+    end
+
+    it "returns the raw file" do
+      stub_request(:get, file_url)
+        .with(headers: raw_headers)
+        .to_return(body: "# Offense count: 2\n")
+
+      expect(contents).to eq("# Offense count: 2\n")
+    end
+
+    it "raises Github::NotFoundError when the file is missing" do
+      stub_request(:get, file_url).to_return(status: 404, body: "{}")
+
+      expect { contents }.to raise_error(Github::NotFoundError)
+    end
+
+    it "raises Github::AppNotInstalledError when the app can't read it" do
+      stub_forbidden("Resource not accessible by integration")
+
+      expect { contents }.to raise_error(Github::AppNotInstalledError)
+    end
+
+    it "raises Github::ForbiddenError for other 403s" do
+      stub_forbidden("API rate limit exceeded")
+
+      expect { contents }.to raise_error(Github::ForbiddenError)
+    end
+  end
+
   describe "#repo_exists?" do
     def repo_url
       "https://api.github.com/repos/rails/rails"

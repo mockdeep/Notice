@@ -13,8 +13,8 @@ PostgreSQL.
 Set these environment variables:
 
 * `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`, from a GitHub App with
-  user token expiry on, read-only "Dependabot alerts", "Issues" and "Pull
-  requests" permissions, and a callback URL of
+  user token expiry on, read-only "Contents", "Dependabot alerts",
+  "Issues" and "Pull requests" permissions, and a callback URL of
   `<host>/github_integrations/create`
 * `GITHUB_APP_SLUG`, the app's name as it appears in its URL
   (`github.com/apps/<slug>`)

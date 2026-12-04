@@ -11,6 +11,7 @@ class Integration::Github < Integration
     :count_open_dependabot_alerts,
     :count_open_issues,
     :count_open_pull_requests,
+    :file_contents,
     :repo_exists?,
     to: :client,
   )

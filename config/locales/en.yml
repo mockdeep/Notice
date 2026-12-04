@@ -94,6 +94,7 @@ en:
               not_found: "wasn't found on GitHub"
               app_not_installed: "can't be read until the Notice GitHub App is installed on it"
               alerts_disabled: "has Dependabot alerts turned off, or you don't have access to them"
+              no_rubocop_todo: "has no .rubocop_todo.yml file"
   views:
     github_check_types:
       index:
@@ -111,6 +112,9 @@ en:
         repo_dependabot_alerts:
           name: "Dependabot alerts in a repo"
           about: "Count open Dependabot alerts in a repository."
+        repo_rubocop_todos:
+          name: "RuboCop todos in a repo"
+          about: "Count the offenses listed in a repository's .rubocop_todo.yml."
     trello_check_types:
       index:
         title: "New Trello check"
