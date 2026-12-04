@@ -112,6 +112,11 @@ RSpec.describe GithubChecksController do
         .to change(Check::Github::RepoHasEslintTodos, :count).by(1)
     end
 
+    it "creates a repo Stylelint todos check" do
+      expect { post_create(check_type: "repo_stylelint_todos") }
+        .to change(Check::Github::RepoHasStylelintTodos, :count).by(1)
+    end
+
     it "redirects to the checks list" do
       post_create
 

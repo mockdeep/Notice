@@ -118,6 +118,9 @@ en:
         repo_eslint_todos:
           name: "ESLint todos in a repo"
           about: "Count the offenses listed in a repository's .eslint_todo.ts."
+        repo_stylelint_todos:
+          name: "Stylelint todos in a repo"
+          about: "Count the offenses listed in a repository's .stylelint_todo.yml."
     trello_check_types:
       index:
         title: "New Trello check"
@@ -155,4 +158,5 @@ en:
           repo_has_dependabot_alerts: "Dependabot alerts"
           repo_has_rubocop_todos: "RuboCop todos"
           repo_has_eslint_todos: "ESLint todos"
+          repo_has_stylelint_todos: "Stylelint todos"
         unchecked: "Couldn't check GitHub to see if this fits the repo. Try reloading."

@@ -83,7 +83,8 @@ RSpec.describe Group do
       group = group_with([:issues, "rails/file-errors"])
 
       unchecked = group.missing_repo_checks.select(&:unchecked?)
-      todo_checks = [Check::Github::RepoHasRubocopTodos, Check::Github::RepoHasEslintTodos]
+      todo_checks = Check::Github::RepoCheck.check_classes
+        .select { it < Check::Github::TodoFileCheck }
       expect(unchecked.map(&:check_class)).to eq(todo_checks)
     end
 
