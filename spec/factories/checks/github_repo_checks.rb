@@ -36,4 +36,13 @@ FactoryBot.define do
     integration { association(:github_integration) }
     repo { "rails/rails" }
   end
+
+  factory(
+    :github_repo_eslint_todos_check,
+    class: "Check::Github::RepoHasEslintTodos",
+    parent: :check,
+  ) do
+    integration { association(:github_integration) }
+    repo { "rails/rails" }
+  end
 end

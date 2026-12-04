@@ -79,12 +79,12 @@ RSpec.describe Group do
         .not_to include(Check::Github::RepoHasRubocopTodos)
     end
 
-    it "marks RuboCop todos unchecked when GitHub gives an error" do
+    it "marks todo file checks unchecked when GitHub gives an error" do
       group = group_with([:issues, "rails/file-errors"])
 
       unchecked = group.missing_repo_checks.select(&:unchecked?)
-      expect(unchecked.map(&:check_class))
-        .to eq([Check::Github::RepoHasRubocopTodos])
+      todo_checks = [Check::Github::RepoHasRubocopTodos, Check::Github::RepoHasEslintTodos]
+      expect(unchecked.map(&:check_class)).to eq(todo_checks)
     end
 
     it "ignores checks that aren't repo checks" do
