@@ -36,10 +36,10 @@ class Check < ApplicationRecord
   end
 
   # The checks that will become active in the next week, each mapped to the
-  # day it will. Soonest first, keeping the given order within each day.
+  # day it will. Soonest first, then by name within each day.
   def self.up_next(checks)
     checks.index_with(&:next_active_date).compact
-      .sort_by.with_index { |(_, date), index| [date, index] }.to_h
+      .sort_by { |check, date| [date, check.name.downcase] }.to_h
   end
 
   def self.model_name

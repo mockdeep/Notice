@@ -23,7 +23,7 @@ class Views::Checks::Index < Views::Base
 
     @disconnected.each { ReconnectBanner(integration: it) }
     attention_section
-    rows_section("up-next", "Up next", @up_next_checks)
+    rows_section("up-next", "Up next", @up_next_checks, grouped: false)
     rows_section("on-target", "On target", @on_target_checks)
   end
 
@@ -54,16 +54,17 @@ class Views::Checks::Index < Views::Base
   end
 
   # A section listing checks as rows. Left out when there are none. Rows for
-  # checks that will become active soon show the day they will.
-  def rows_section(id, title, checks)
+  # checks that will become active soon show the day they will. Pass
+  # grouped: false to list the checks in their given order, without groups.
+  def rows_section(id, title, checks, grouped: true)
     return if checks.empty?
 
     section(class: "checks-#{id}", aria: { labelledby: id }) do
       section_heading(id, title, checks.count)
 
-      by_group(checks) do |grouped|
+      by_group(checks, grouped:) do |rows|
         ul(class: "check-rows") do
-          grouped.each { CheckRow(check: it, active_on: @active_dates[it]) }
+          rows.each { CheckRow(check: it, active_on: @active_dates[it]) }
         end
       end
     end
@@ -71,9 +72,9 @@ class Views::Checks::Index < Views::Base
 
   # Yields the checks once per group, under a heading, with groups sorted
   # by name. With only one group in play the headings would be noise, so
-  # it yields all the checks at once.
-  def by_group(checks)
-    return yield(checks) unless @show_groups
+  # it yields all the checks at once, as it does when grouped is false.
+  def by_group(checks, grouped: true)
+    return yield(checks) unless grouped && @show_groups
 
     groups = checks.group_by(&:group).sort_by { |group, _| group.name.downcase }
     groups.each do |group, group_checks|
