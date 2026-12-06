@@ -111,8 +111,20 @@ RSpec.describe Check do
       create(:check, value: 5, target_value: 20, target_delta: 1)
       soon = create(:check, value: 5, target_value: 5, target_delta: 1)
 
-      expect(described_class.up_next(described_class.all))
-        .to eq(soon => 1.day.from_now.to_date, later => 4.days.from_now.to_date)
+      expect(up_next.to_a)
+        .to eq([[soon, Time.zone.today + 1], [later, Time.zone.today + 4]])
+    end
+
+    it "sorts checks becoming active on the same day by name" do
+      options = { value: 5, target_value: 5, target_delta: 1 }
+      zebra = create(:check, name: "zebra", **options)
+      apple = create(:check, name: "Apple", **options)
+
+      expect(up_next.keys).to eq([apple, zebra])
+    end
+
+    def up_next
+      described_class.up_next(described_class.all)
     end
   end
 
