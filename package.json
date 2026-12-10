@@ -2,6 +2,7 @@
   "name": "notice",
   "private": true,
   "packageManager": "pnpm@12.26.0",
+  "type": "module",
   "engines": {
     "node": "26.14.0"
   },
