@@ -159,6 +159,8 @@ GEM
       railties (>= 6.0.0)
     json (3.2.0)
     junk_drawer (2.1.2)
+    jwt (3.4.0)
+      base64
     language_server-protocol (3.17.0.6)
     launchy (3.1.1)
       addressable (~> 2.8)
@@ -207,6 +209,7 @@ GEM
     nokogiri (1.19.7)
       mini_portile2 (~> 2.8.2)
       racc (~> 1.4)
+    openssl (4.1.0)
     parallel (2.3.0)
     parser (3.3.14.0)
       ast (~> 2.4.1)
@@ -394,6 +397,9 @@ GEM
       actionview (>= 8.0.0)
       bindex (>= 0.4.0)
       railties (>= 8.0.0)
+    web-push (3.1.0)
+      jwt (~> 3.0)
+      openssl (>= 3.0)
     webmock (5.0.0)
       addressable (>= 2.8.0)
       crack (>= 0.4.6)
@@ -452,6 +458,7 @@ DEPENDENCIES
   strong_migrations
   turbo-rails
   web-console
+  web-push
   webmock
 
 RUBY VERSION

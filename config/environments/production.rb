@@ -26,10 +26,6 @@ Rails.application.configure do
   # Apache or NGINX already handles this.
   config.public_file_server.enabled = ENV["RAILS_SERVE_STATIC_FILES"].present?
 
-  # Register the PWA service worker, which caches assets and serves an offline
-  # page. Left off in development and test so it can't serve stale files.
-  config.x.service_worker = true
-
   # Enable serving of images, stylesheets, and JavaScripts from an asset server.
   # config.asset_host = "http://assets.example.com"
 
