@@ -28,10 +28,19 @@ class Components::Layout < Components::Base
     csrf_meta_tags
     csp_meta_tag
     meta(name: "viewport", content: "width=device-width, initial-scale=1.0")
+    pwa_tags
 
     stylesheet_link_tag("application", **STYLESHEET_OPTIONS)
     javascript_include_tag("application", "data-turbo-track": "reload")
     favicons
+  end
+
+  def pwa_tags
+    link(rel: "manifest", href: pwa_manifest_path)
+    return unless Rails.configuration.x.service_worker
+
+    path = pwa_service_worker_path(format: :js)
+    meta(name: "service-worker", content: path)
   end
 
   def favicons
