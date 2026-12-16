@@ -9,10 +9,17 @@ class Check < ApplicationRecord
   has_many :counts, dependent: :delete_all
 
   validates :name, presence: true, uniqueness: { scope: :group_id }
-  validates :integration_id, :group_id, :user_id, :target, presence: true
+  validates :integration_id, :group, :user_id, :target, presence: true
   validate :group_belongs_to_user
+  validate :new_group_valid
 
   accepts_nested_attributes_for :target, update_only: true
+
+  # Set by the "New group" choice in the group dropdown, which sends a blank
+  # group_id. The group is created when the check saves.
+  attribute :new_group_name, :string
+
+  before_validation :build_new_group
 
   scope(
     :last_counted_before,
@@ -100,5 +107,17 @@ class Check < ApplicationRecord
     return if group.nil? || group.user_id == user_id
 
     errors.add(:group, "must be one of your groups")
+  end
+
+  def build_new_group
+    return if group_id.present? || new_group_name.nil?
+
+    self.group = Group.new(user:, name: new_group_name.strip)
+  end
+
+  def new_group_valid
+    return unless group&.new_record? && group.invalid?
+
+    group.errors.each { errors.add(:new_group_name, it.message) }
   end
 end

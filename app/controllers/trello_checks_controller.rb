@@ -56,7 +56,7 @@ class TrelloChecksController < ApplicationController
   def check_params
     check_params =
       if params.key?(:check)
-        params.expect(check: [*check_class::STEPS, :group_id])
+        params.expect(check: [*check_class::STEPS, :group_id, :new_group_name])
       else
         {}
       end
