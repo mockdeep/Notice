@@ -12,6 +12,9 @@ application.register("checklist-item", ChecklistItemController);
 import DialogController from "./dialog_controller";
 application.register("dialog", DialogController);
 
+import GroupSelectController from "./group_select_controller";
+application.register("group-select", GroupSelectController);
+
 import HotkeysController from "./hotkeys_controller";
 application.register("hotkeys", HotkeysController);
 

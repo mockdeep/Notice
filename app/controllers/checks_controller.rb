@@ -2,6 +2,7 @@
 
 class ChecksController < ApplicationController
   VALID_STATES = ["complete", "incomplete"].freeze
+  CHECK_FIELDS = [:name, :group_id, :new_group_name, :refresh].freeze
 
   def index
     checks =
@@ -69,7 +70,7 @@ class ChecksController < ApplicationController
   end
 
   def check_params
-    params.expect(check: [:name, :group_id, :refresh, { target_attributes: }])
+    params.expect(check: [*CHECK_FIELDS, { target_attributes: }])
   end
 
   def find_check(id)

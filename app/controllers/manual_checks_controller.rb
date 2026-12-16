@@ -40,7 +40,7 @@ class ManualChecksController < ApplicationController
   def check_params
     check_params =
       if params.key?(:check)
-        params.expect(check: [:name, :group_id])
+        params.expect(check: [:name, :group_id, :new_group_name])
       else
         {}
       end

@@ -21,6 +21,17 @@ RSpec.describe "checks/edit", :js do
     click_on("Save changes")
   end
 
+  def pick_new_group(check)
+    visit(edit_check_path(check))
+    select("New group…", from: "Group")
+  end
+
+  def move_check_to_new_group(check, name:)
+    pick_new_group(check)
+    fill_in("New group name", with: name)
+    click_on("Save changes")
+  end
+
   def float_check(check)
     visit(edit_check_path(check))
     page.check("Float with new items")
@@ -75,13 +86,43 @@ RSpec.describe "checks/edit", :js do
     expect(page).to have_flash(:success, "Check updated")
   end
 
-  it "hides the group field when there is only one group" do
+  it "shows the group field when there is only one group" do
     check = create(:check)
     sign_in(default_user)
 
     visit(edit_check_path(check))
 
-    expect(page).to have_field("Name").and have_no_field("Group")
+    expect(page).to have_select("Group", selected: check.group.name)
+  end
+
+  it "allows moving a check to a new group" do
+    check, = create_list(:check, 2) # a second check so group headings show
+    sign_in(default_user)
+
+    move_check_to_new_group(check, name: "Side projects")
+
+    expect(page).to have_flash(:success, "Check updated")
+      .and have_text(/side projects/i)
+  end
+
+  it "shows an error when the new group name is taken" do
+    check = create(:check)
+    sign_in(default_user)
+
+    move_check_to_new_group(check, name: check.group.name)
+
+    expect(page).to have_text("New group name has already been taken")
+      .and have_field("New group name", with: check.group.name)
+  end
+
+  it "hides the new group name field when a group is picked again" do
+    check = create(:check)
+    sign_in(default_user)
+
+    pick_new_group(check)
+    select(check.group.name, from: "Group")
+
+    expect(page).to have_no_field("New group name")
   end
 
   it "allows deleting a check" do

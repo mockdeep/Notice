@@ -10,7 +10,7 @@ RSpec.describe Check do
   it { is_expected.to have_many(:counts).dependent(:delete_all) }
   it { is_expected.to validate_presence_of(:integration_id) }
   it { is_expected.to validate_presence_of(:user_id) }
-  it { is_expected.to validate_presence_of(:group_id) }
+  it { is_expected.to validate_presence_of(:group) }
   it { is_expected.to validate_presence_of(:target) }
   it { is_expected.to delegate_method(:value).to(:target).with_prefix }
 
@@ -36,6 +36,39 @@ RSpec.describe Check do
     create(:check, name: "Open PRs")
 
     expect(build(:check, name: "Open PRs")).not_to be_valid
+  end
+
+  describe "#new_group_name" do
+    it "creates the group when the check saves" do
+      check = build(:check, group_id: "", new_group_name: "Side projects")
+      check.save!
+
+      expect(default_user.groups.pluck(:name)).to include("Side projects")
+    end
+
+    it "is ignored when an existing group is picked" do
+      group = create(:group)
+      check = build(:check, group_id: group.id, new_group_name: "Unused")
+
+      expect { check.save! }.not_to change(Group, :count)
+    end
+
+    it "does not allow a name the user already has" do
+      create(:group, name: "Side projects")
+      check = build(:check, group_id: "", new_group_name: "Side projects")
+      check.validate
+
+      expect(check.errors.full_messages)
+        .to include("New group name has already been taken")
+    end
+
+    it "does not allow a blank name" do
+      check = build(:check, group_id: "", new_group_name: " ")
+      check.validate
+
+      expect(check.errors.full_messages)
+        .to include("New group name can't be blank")
+    end
   end
 
   describe ".last_counted_before" do

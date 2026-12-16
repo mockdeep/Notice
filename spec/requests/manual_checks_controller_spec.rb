@@ -44,6 +44,30 @@ RSpec.describe ManualChecksController do
       expect(Check.last.group).to eq(group)
     end
 
+    def post_new_group_check(new_group_name)
+      check = { name: "a check", group_id: "", new_group_name: }
+      path = manual_integration_checks_path(default_manual_integration)
+      post(path, params: { check: })
+    end
+
+    it "puts the check in a new group" do
+      login_as(default_user)
+
+      post_new_group_check("Side")
+
+      expect(Check.last.group.name).to eq("Side")
+    end
+
+    it "shows the form again when the new group name is taken" do
+      group = create(:group)
+      login_as(group.user)
+
+      post_new_group_check(group.name)
+
+      expect(rendered).to have_text("New group name has already been taken")
+        .and have_select("Group", selected: "New group…")
+    end
+
     it "shows the form again when the name is taken in the group" do
       check = create(:manual_check)
       login_as(check.user)
