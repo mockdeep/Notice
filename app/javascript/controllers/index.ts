@@ -20,3 +20,6 @@ application.register("hotkeys", HotkeysController);
 
 import OpenTabsController from "./open_tabs_controller";
 application.register("open-tabs", OpenTabsController);
+
+import PushNotificationsController from "./push_notifications_controller";
+application.register("push-notifications", PushNotificationsController);

@@ -31,6 +31,9 @@ Rails.application.configure do
 
   config.action_controller.action_on_unpermitted_parameters = :raise
 
+  # Keep the service worker out of system specs. Specs that need it turn it on.
+  config.x.service_worker = false
+
   # Raise exceptions instead of rendering exception templates.
   config.action_dispatch.show_exceptions = false
 

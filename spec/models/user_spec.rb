@@ -17,6 +17,15 @@ RSpec.describe User do
 
   it { is_expected.to validate_presence_of(:email) }
   it { is_expected.to have_secure_password }
+  it { is_expected.to have_many(:push_subscriptions).dependent(:delete_all) }
+  it { is_expected.to normalize(:email).from(" FO@bOOn.GL ").to("fo@boon.gl") }
+
+  it do
+    create(:user)
+
+    expect(described_class.new)
+      .to validate_uniqueness_of(:email).case_insensitive
+  end
 
   it "allows good emails" do
     good_emails = [
@@ -41,6 +50,31 @@ RSpec.describe User do
   describe "#admin?" do
     it "returns false" do
       expect(described_class.new.admin?).to be(false)
+    end
+  end
+
+  describe "#notify" do
+    def message = { title: "Hi", body: "Hello", path: "/account" }
+
+    it "queues a notification for each of the user's subscriptions" do
+      user = create(:user)
+      create_list(:push_subscription, 2, user:)
+
+      expect { user.notify(**message) }
+        .to have_enqueued_job(PushNotificationJob).exactly(2).times
+    end
+
+    it "passes the subscription and message to the job" do
+      subscription = create(:push_subscription)
+
+      expect { subscription.user.notify(**message) }
+        .to have_enqueued_job(PushNotificationJob).with(subscription, **message)
+    end
+
+    it "skips other users' subscriptions" do
+      create(:push_subscription)
+
+      expect { create(:user).notify(**message) }.not_to have_enqueued_job
     end
   end
 end

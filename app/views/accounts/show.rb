@@ -10,6 +10,7 @@ class Views::Accounts::Show < Views::Base
 
     div(class: "form-card") do
       account_form
+      push_notification_toggle
       delete_button
     end
   end
@@ -27,6 +28,12 @@ class Views::Accounts::Show < Views::Base
 
       div(class: "actions") { form.submit("Save changes") }
     end
+  end
+
+  def push_notification_toggle
+    return unless PushSubscription.enabled?
+
+    PushNotificationToggle()
   end
 
   def delete_button
