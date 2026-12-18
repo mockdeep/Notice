@@ -10,7 +10,9 @@ Rails.application.routes.draw do
 
   resource :account, only: [:new, :create, :show, :update, :remove, :destroy]
   resource :session, only: [:new, :create, :destroy]
-  resource :push_subscription, only: [:create, :destroy]
+  resource :push_subscription, only: [:create, :destroy] do
+    post :sync
+  end
 
   namespace :target do
     resources :refreshes, only: [:create]
