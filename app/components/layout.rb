@@ -41,6 +41,17 @@ class Components::Layout < Components::Base
 
     path = pwa_service_worker_path(format: :js)
     meta(name: "service-worker", content: path)
+    push_sync_tag
+  end
+
+  # Tells app/javascript/pwa/push_sync.ts who's logged in, so it can let the
+  # server know when that changes on this browser.
+  def push_sync_tag
+    return unless PushSubscription.enabled?
+
+    user = current_user.logged_in? ? current_user.id : ""
+    path = sync_push_subscription_path
+    meta(name: "push-sync", content: path, data: { user: })
   end
 
   def favicons
