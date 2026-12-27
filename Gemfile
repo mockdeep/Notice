@@ -18,7 +18,7 @@ gem "http"
 gem "jsbundling-rails"
 gem "junk_drawer"
 gem "mission_control-jobs"
-gem "nokogiri", "~> 1.19.1" # for Ruby 3.2
+gem "nokogiri", "~> 1.20.0" # for Ruby 3.2
 gem "pg"
 gem "phlex-rails"
 gem "propshaft"
