@@ -44,15 +44,25 @@ RSpec.describe "PWA" do
       expect(response.body).to include(tag)
     end
 
-    it "includes the service worker meta tag when enabled" do
-      with_service_worker { get(root_path) }
+    it "includes the service worker meta tag when logged in" do
+      login_as(create(:user))
+
+      with_service_worker { get(checks_path) }
 
       tag = %(<meta name="service-worker" content="/service-worker.js">)
       expect(response.body).to include(tag)
     end
 
+    it "leaves out the service worker meta tag when logged out" do
+      with_service_worker { get(root_path) }
+
+      expect(response.body).not_to include(%(name="service-worker"))
+    end
+
     it "leaves out the service worker meta tag when disabled" do
-      get(root_path)
+      login_as(create(:user))
+
+      get(checks_path)
 
       expect(response.body).not_to include(%(name="service-worker"))
     end
